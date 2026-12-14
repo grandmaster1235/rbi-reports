@@ -286,11 +286,11 @@
     </div>
 
     <div class="header-box">
-      <label class="logo-slot" id="logo-slot" title="Click to upload RBI logo">
+      <div class="logo-slot" id="logo-slot" onclick="if(!document.body.classList.contains('client-mode')) document.getElementById('logo-file-input').click()" title="Click to upload RBI logo">
         <span id="logo-placeholder">+ Upload RBI Logo</span>
         <img id="logo-img" style="display:none;" alt="RBI Logo" />
-        <input type="file" accept="image/*" class="edit-only" onchange="handleSinglePhoto(event, 'logo')" hidden />
-      </label>
+        <input type="file" id="logo-file-input" accept="image/*" class="edit-only" onchange="handleSinglePhoto(event, 'logo')" style="display:none;" />
+      </div>
       <div class="brand-title">
         <h1>Ryan Benedict Inspections</h1>
         <div class="tagline">Getting you home safe</div>
@@ -659,11 +659,13 @@ function expandAll(open) {
   renderSections();
 }
 
-function compressImage(file, maxWidth = 800, quality = 0.65) {
-  return new Promise(resolve => {
+function compressImage(file, maxWidth = 800, quality = 0.65, keepPng = false) {
+  return new Promise((resolve, reject) => {
     const reader = new FileReader();
+    reader.onerror = reject;
     reader.onload = ev => {
       const img = new Image();
+      img.onerror = reject;
       img.onload = () => {
         const scale = Math.min(1, maxWidth / img.width);
         const canvas = document.createElement('canvas');
@@ -671,7 +673,7 @@ function compressImage(file, maxWidth = 800, quality = 0.65) {
         canvas.height = img.height * scale;
         const ctx = canvas.getContext('2d');
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        resolve(canvas.toDataURL('image/jpeg', quality));
+        resolve(canvas.toDataURL(keepPng ? 'image/png' : 'image/jpeg', quality));
       };
       img.src = ev.target.result;
     };
@@ -682,18 +684,24 @@ function compressImage(file, maxWidth = 800, quality = 0.65) {
 async function handleSinglePhoto(e, target) {
   const file = e.target.files[0];
   if (!file) return;
-  const dataUrl = await compressImage(file, target === 'logo' ? 400 : 900, 0.72);
-  if (target === 'logo') {
-    logoDataUrl = dataUrl;
-    document.getElementById('logo-img').src = dataUrl;
-    document.getElementById('logo-img').style.display = 'block';
-    document.getElementById('logo-placeholder').style.display = 'none';
-    document.getElementById('logo-slot').classList.add('has-img');
-  } else {
-    coverDataUrl = dataUrl;
-    document.getElementById('cover-img').src = dataUrl;
-    document.getElementById('cover-img').style.display = 'block';
-    document.getElementById('cover-photo-box').classList.add('has-img');
+  try {
+    const dataUrl = await compressImage(file, target === 'logo' ? 450 : 900, target === 'logo' ? 0.85 : 0.72, target === 'logo');
+    if (target === 'logo') {
+      logoDataUrl = dataUrl;
+      const img = document.getElementById('logo-img');
+      img.src = dataUrl;
+      img.style.display = 'block';
+      document.getElementById('logo-placeholder').style.display = 'none';
+      document.getElementById('logo-slot').classList.add('has-img');
+    } else {
+      coverDataUrl = dataUrl;
+      const img = document.getElementById('cover-img');
+      img.src = dataUrl;
+      img.style.display = 'block';
+      document.getElementById('cover-photo-box').classList.add('has-img');
+    }
+  } catch (err) {
+    alert('Could not load that image format. Try a JPG or PNG file.');
   }
 }
 
