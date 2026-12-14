@@ -684,24 +684,30 @@ function compressImage(file, maxWidth = 800, quality = 0.65, keepPng = false) {
 async function handleSinglePhoto(e, target) {
   const file = e.target.files[0];
   if (!file) return;
+  let dataUrl = '';
   try {
-    const dataUrl = await compressImage(file, target === 'logo' ? 450 : 900, target === 'logo' ? 0.85 : 0.72, target === 'logo');
-    if (target === 'logo') {
-      logoDataUrl = dataUrl;
-      const img = document.getElementById('logo-img');
-      img.src = dataUrl;
-      img.style.display = 'block';
-      document.getElementById('logo-placeholder').style.display = 'none';
-      document.getElementById('logo-slot').classList.add('has-img');
-    } else {
-      coverDataUrl = dataUrl;
-      const img = document.getElementById('cover-img');
-      img.src = dataUrl;
-      img.style.display = 'block';
-      document.getElementById('cover-photo-box').classList.add('has-img');
-    }
+    dataUrl = await compressImage(file, target === 'logo' ? 450 : 900, target === 'logo' ? 0.85 : 0.72, target === 'logo');
   } catch (err) {
-    alert('Could not load that image format. Try a JPG or PNG file.');
+    dataUrl = await new Promise((res, rej) => {
+      const r = new FileReader();
+      r.onload = ev => res(ev.target.result);
+      r.onerror = rej;
+      r.readAsDataURL(file);
+    });
+  }
+  if (target === 'logo') {
+    logoDataUrl = dataUrl;
+    const img = document.getElementById('logo-img');
+    img.src = dataUrl;
+    img.style.display = 'block';
+    document.getElementById('logo-placeholder').style.display = 'none';
+    document.getElementById('logo-slot').classList.add('has-img');
+  } else {
+    coverDataUrl = dataUrl;
+    const img = document.getElementById('cover-img');
+    img.src = dataUrl;
+    img.style.display = 'block';
+    document.getElementById('cover-photo-box').classList.add('has-img');
   }
 }
 
