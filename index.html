@@ -305,13 +305,13 @@
       Please read this report in its entirety. This report is designed to be as thorough as possible, but also clear and concise. If you have any questions please contact us at <strong>(315) 383-1031</strong> or <strong>inspections@RBI.homes</strong>.
     </div>
 
-    <div class="cover-photo-box" id="cover-photo-box">
-      <label class="btn-sm edit-only" style="display:inline-block; margin-bottom:8px;">
-        + Upload Inspected Home Cover Photo
-        <input type="file" accept="image/*" onchange="handleSinglePhoto(event, 'cover')" hidden />
-      </label>
-      <img id="cover-img" style="display:none;" alt="Inspected Property" />
-    </div>
+   <div class="cover-photo-box" id="cover-photo-box">
+  <button type="button" class="btn-sm edit-only" style="margin-bottom:8px;" onclick="document.getElementById('cover-file-input').click()">
+    + Upload Inspected Home Cover Photo
+  </button>
+  <input type="file" id="cover-file-input" accept="image/*" onchange="handleSinglePhoto(event, 'cover')" style="display:none;" />
+  <img id="cover-img" style="display:none;" alt="Inspected Property" />
+</div>
 
     <div class="meta-grid">
       <div class="meta-card">
@@ -917,7 +917,7 @@ function renderSections() {
       let gpHtml = `<div style="margin-bottom:12px; padding-bottom:10px; border-bottom:1px dashed #d1d5db;">
         <div style="display:flex; justify-content:space-between; align-items:center;">
           <strong style="font-size:13px; color:#374151;">General Photos</strong>
-          <label class="btn-sm edit-only">+ Add General Photos<input type="file" accept="image/*" multiple onchange="addPhotos(event, ${sIdx}, null)" hidden></label>
+         <button type="button" class="btn-sm edit-only" onclick="this.nextElementSibling.click()">+ Add General Photos</button><input type="file" accept="image/*" multiple onchange="addPhotos(event, ${sIdx}, null)" style="display:none;">
         </div>`;
       if (sec.generalPhotos.length > 0) {
         gpHtml += `<div class="photo-grid">` + sec.generalPhotos.map((src, pIdx) => `
@@ -1031,7 +1031,7 @@ function renderSections() {
               </select>
             </div>
             <div style="display:flex; gap:6px;">
-              <label class="btn-sm">+ Attach Photo<input type="file" accept="image/*" multiple onchange="addPhotos(event, ${sIdx}, ${cIdx})" hidden></label>
+             <button type="button" class="btn-sm" onclick="this.nextElementSibling.click()">+ Attach Photo</button><input type="file" accept="image/*" multiple onchange="addPhotos(event, ${sIdx}, ${cIdx})" style="display:none;">
               <button class="btn-sm btn-danger" onclick="state.sections[${sIdx}].concerns.splice(${cIdx},1); renderAll();">Remove</button>
             </div>
           </div>
