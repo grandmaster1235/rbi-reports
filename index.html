@@ -225,6 +225,7 @@
   .concern-card textarea { width: 100%; min-height: 68px; padding: 8px; border: 1px solid var(--border); border-radius: 4px; font-family: inherit; font-size: 13px; margin-top: 8px; }
   .footer-box { margin-top: 28px; padding-top: 14px; border-top: 2px solid var(--primary); font-size: 12px; color: #374151; text-align: center; }
   body.client-mode .edit-only { display: none !important; }
+  body.is-client-user .inspector-nav { display: none !important; }
   body.client-mode .field-row input { border: none; background: transparent; padding: 0; font-weight: 500; color: var(--text); pointer-events: none; }
   body.client-mode .logo-slot:not(.has-img),
   body.client-mode .cover-photo-box:not(.has-img) { display: none !important; }
@@ -254,8 +255,8 @@
 <div id="app-shell" style="display:none;">
   <div class="toolbar">
     <div class="toolbar-group">
-      <button id="btn-edit" class="btn active edit-only" onclick="setMode('edit')">Inspector Edit Mode</button>
-      <button id="btn-client" class="btn edit-only" onclick="setMode('client')">Client Preview</button>
+      <button id="btn-edit" class="btn active inspector-nav" onclick="setMode('edit')">← Back to Edit Mode</button>
+      <button id="btn-client" class="btn inspector-nav" onclick="setMode('client')">Client Preview</button>
       <button class="btn save-cloud edit-only" onclick="saveReportToCloud()">Save &amp; Generate Client Code</button>
       <button class="btn print-btn" onclick="printReport()">Print View / Save PDF</button>
       <button class="btn" onclick="lockPortal()">Lock / Exit</button>
@@ -603,6 +604,7 @@ async function unlockPortal() {
 
   if (raw === INSPECTOR_PIN) {
     status.textContent = '';
+    document.body.classList.remove('is-client-user');
     document.getElementById('portal-screen').style.display = 'none';
     document.getElementById('app-shell').style.display = 'block';
     setMode('edit');
@@ -622,6 +624,7 @@ async function unlockPortal() {
     }
     const data = doc.data();
     applyLoadedReport(data);
+    document.body.classList.add('is-client-user');
     document.getElementById('portal-screen').style.display = 'none';
     document.getElementById('app-shell').style.display = 'block';
     setMode('client');
