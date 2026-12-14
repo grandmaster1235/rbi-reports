@@ -286,10 +286,12 @@
     </div>
 
     <div class="header-box">
-      <div class="logo-slot" id="logo-slot" onclick="if(!document.body.classList.contains('client-mode')) document.getElementById('logo-file-input').click()" title="Click to upload RBI logo">
-        <span id="logo-placeholder">+ Upload RBI Logo</span>
-        <img id="logo-img" style="display:none;" alt="RBI Logo" />
-        <input type="file" id="logo-file-input" accept="image/*" class="edit-only" onchange="handleSinglePhoto(event, 'logo')" style="display:none;" />
+      <div style="width:120px; height:105px; flex-shrink:0; display:flex; align-items:center; justify-content:center;">
+        <svg viewBox="0 0 220 200" width="115" height="100" xmlns="http://w3.org">
+          <path d="M32 108 L18 108 Q10 108 16 101 L106 18 Q112 13 118 18 L142 40 L142 26 Q142 20 148 20 L166 20 Q172 20 172 26 L172 68 L204 98 Q210 105 202 105 L192 105 L192 152" fill="none" stroke="#000000" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M32 108 L32 178 Q32 184 38 184 L186 184 Q192 184 192 178" fill="none" stroke="#000000" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+          <text x="112" y="152" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="bold" font-size="78" fill="#0088ff" stroke="#000000" stroke-width="3">RBI</text>
+        </svg>
       </div>
       <div class="brand-title">
         <h1>Ryan Benedict Inspections</h1>
