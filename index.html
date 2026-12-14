@@ -917,7 +917,7 @@ function renderSections() {
       let gpHtml = `<div style="margin-bottom:12px; padding-bottom:10px; border-bottom:1px dashed #d1d5db;">
         <div style="display:flex; justify-content:space-between; align-items:center;">
           <strong style="font-size:13px; color:#374151;">General Photos</strong>
-         <button type="button" class="btn-sm edit-only" onclick="this.nextElementSibling.click()">+ Add General Photos</button><input type="file" accept="image/*" multiple onchange="addPhotos(event, ${sIdx}, null)" style="display:none;">
+          <button type="button" class="btn-sm edit-only" onclick="this.nextElementSibling.click()">+ Add General Photos</button><input type="file" accept="image/*" multiple onchange="addPhotos(event, ${sIdx}, null)" style="display:none;">
         </div>`;
       if (sec.generalPhotos.length > 0) {
         gpHtml += `<div class="photo-grid">` + sec.generalPhotos.map((src, pIdx) => `
@@ -1031,7 +1031,7 @@ function renderSections() {
               </select>
             </div>
             <div style="display:flex; gap:6px;">
-             <button type="button" class="btn-sm" onclick="this.nextElementSibling.click()">+ Attach Photo</button><input type="file" accept="image/*" multiple onchange="addPhotos(event, ${sIdx}, ${cIdx})" style="display:none;">
+              <button type="button" class="btn-sm" onclick="this.nextElementSibling.click()">+ Attach Photo</button><input type="file" accept="image/*" multiple onchange="addPhotos(event, ${sIdx}, ${cIdx})" style="display:none;">
               <button class="btn-sm btn-danger" onclick="state.sections[${sIdx}].concerns.splice(${cIdx},1); renderAll();">Remove</button>
             </div>
           </div>
