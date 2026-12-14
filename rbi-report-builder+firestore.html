@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Ryan Benedict Inspections - Report Portal</title>
+<script src="https://gstatic.com"></script>
+<script src="https://gstatic.com"></script>
+<style>
+  :root {
+    --primary: #1e3a5f;
+    --border: #d1d5db;
+    --bg: #f3f4f6;
+    --card: #ffffff;
+    --text: #111827;
+    --muted: #6b7280;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    margin: 0;
+    padding: 0;
+    line-height: 1.45;
+  }
+  .portal-wrap {
+    max-width: 460px;
+    margin: 60px auto;
+    background: #fff;
+    padding: 32px;
+    border-radius: 10px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+    text-align: center;
+  }
+  .portal-wrap h1 { margin: 0 0 4px; color: var(--primary); font-size: 22px; }
+  .portal-wrap .tagline { font-style: italic; color: #4b5563; font-size: 14px; margin-bottom: 20px; }
+  .portal-input {
+    width: 100%;
+    padding: 12px;
+    font-size: 16px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    text-align: center;
+    letter-spacing: 0.08em;
+    margin-bottom: 12px;
+  }
+  .portal-btn {
+    width: 100%;
+    padding: 12px;
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .portal-btn:hover { background: #162c49; }
+  .toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: #111827;
+    color: #fff;
+    padding: 10px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+  }
+  .toolbar-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .btn {
+    border: 1px solid #374151;
+    background: #1f2937;
+    color: #fff;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 13px;
+    cursor: pointer;
+    font-weight: 500;
+  }
+  .btn:hover { background: #374151; }
+  .btn.active { background: #2563eb; border-color: #2563eb; }
+  .btn.save-cloud { background: #7c3aed; border-color: #7c3aed; font-weight: 600; }
+  .btn.save-cloud:hover { background: #6d28d9; }
+  .btn.print-btn { background: #059669; border-color: #059669; }
+  .btn.print-btn:hover { background: #047857; }
+  .btn-sm { padding: 4px 8px; font-size: 12px; border-radius: 4px; border: 1px solid var(--border); background: #fff; color: var(--text); cursor: pointer; }
+  .btn-sm:hover { background: #f9fafb; }
+  .btn-danger { color: #dc2626; border-color: #fecaca; background: #fef2f2; }
+  .page {
+    max-width: 920px;
+    margin: 20px auto 60px;
+    background: var(--card);
+    padding: 32px;
+    border-radius: 8px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+  }
+  .cloud-bar {
+    background: #eef2ff;
+    border: 1px solid #c7d2fe;
+    padding: 12px 16px;
+    border-radius: 6px;
+    margin-bottom: 18px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+  }
+  .header-box {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    align-items: center;
+    border-bottom: 2px solid var(--primary);
+    padding-bottom: 18px;
+    margin-bottom: 18px;
+  }
+  .logo-slot {
+    width: 140px;
+    height: 100px;
+    border: 2px dashed var(--border);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+    cursor: pointer;
+    overflow: hidden;
+    background: #f9fafb;
+  }
+  .logo-slot img { max-width: 100%; max-height: 100%; object-fit: contain; }
+  .brand-title h1 { margin: 0; font-size: 24px; color: var(--primary); }
+  .brand-title .tagline { margin: 2px 0 8px; font-style: italic; color: #374151; font-weight: 600; }
+  .welcome-msg { background: #f8fafc; padding: 12px 16px; border-left: 4px solid var(--primary); font-size: 14px; margin-bottom: 20px; }
+  .cover-photo-box {
+    border: 2px dashed var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    text-align: center;
+    margin-bottom: 20px;
+    background: #f9fafb;
+  }
+  .cover-photo-box img { max-height: 320px; max-width: 100%; border-radius: 6px; display: block; margin: 0 auto; }
+  .meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 22px; }
+  @media (max-width: 680px) { .meta-grid { grid-template-columns: 1fr; } }
+  .meta-card { border: 1px solid var(--border); border-radius: 6px; padding: 14px; }
+  .meta-card h3 { margin: 0 0 10px; font-size: 15px; color: var(--primary); border-bottom: 1px solid #e5e7eb; padding-bottom: 6px; }
+  .field-row { display: flex; flex-direction: column; margin-bottom: 8px; font-size: 13px; }
+  .field-row label { font-weight: 600; color: #374151; margin-bottom: 2px; }
+  .field-row input { padding: 6px 8px; border: 1px solid var(--border); border-radius: 4px; font-size: 13px; }
+  .box-block { border: 1px solid var(--border); border-radius: 6px; padding: 16px; margin-bottom: 20px; }
+  .box-block h2 { margin: 0 0 12px; font-size: 17px; color: var(--primary); }
+  .disclaimer-item { padding: 8px 0; border-bottom: 1px solid #f3f4f6; font-size: 13px; }
+  .disclaimer-item:last-child { border-bottom: none; }
+  .sev-legend { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; font-size: 12.5px; }
+  @media (max-width: 680px) { .sev-legend { grid-template-columns: 1fr; } }
+  .sev-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  .sev-safety { background: #fee2e2; color: #991b1b; border: 1px solid #f87171; }
+  .sev-repair { background: #fef3c7; color: #92400e; border: 1px solid #fbbf24; }
+  .sev-evaluate { background: #f3e8ff; color: #6b21a8; border: 1px solid #c084fc; }
+  .sev-maintenance { background: #dcfce7; color: #166534; border: 1px solid #4ade80; }
+  .sev-monitor { background: #cffafe; color: #155e75; border: 1px solid #22d3ee; }
+  .sev-comment { background: #f3f4f6; color: #374151; border: 1px solid #9ca3af; }
+  .section-card { border: 1px solid var(--border); border-radius: 6px; margin-bottom: 16px; overflow: hidden; }
+  .section-header {
+    background: #1e3a5f;
+    color: #fff;
+    padding: 10px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+  }
+  .section-header h2 { margin: 0; font-size: 16px; }
+  .section-body { padding: 16px; }
+  .section-body.collapsed { display: none; }
+  .photo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
+  .photo-thumb { position: relative; border: 1px solid var(--border); border-radius: 4px; overflow: hidden; }
+  .photo-thumb img { width: 100%; height: 150px; object-fit: cover; display: block; }
+  .photo-del { position: absolute; top: 4px; right: 4px; background: rgba(220,38,38,0.9); color: #fff; border: none; border-radius: 4px; padding: 2px 6px; font-size: 11px; cursor: pointer; }
+  .item-row { padding: 10px 0; border-bottom: 1px solid #e5e7eb; }
+  .item-label { font-weight: 600; font-size: 14px; margin-bottom: 6px; display: block; }
+  .pill-wrap { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: #f9fafb;
+    font-size: 12.5px;
+    cursor: pointer;
+  }
+  .pill.selected { background: #dbeafe; border-color: #2563eb; color: #1e40af; font-weight: 600; }
+  .slider-controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; font-size: 13px; }
+  .switch { position: relative; display: inline-block; width: 42px; height: 22px; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider { position: absolute; cursor: pointer; inset: 0; background-color: #d1d5db; transition: .2s; border-radius: 22px; }
+  .slider:before { position: absolute; content: ""; height: 16px; width: 16px; left: 3px; bottom: 3px; background-color: white; transition: .2s; border-radius: 50%; }
+  input:checked + .slider { background-color: #2563eb; }
+  input:checked + .slider:before { transform: translateX(20px); }
+  .concern-card { border: 1px solid #d1d5db; border-left: 4px solid #6b7280; background: #f9fafb; padding: 12px; border-radius: 6px; margin-top: 10px; }
+  .concern-card textarea { width: 100%; min-height: 68px; padding: 8px; border: 1px solid var(--border); border-radius: 4px; font-family: inherit; font-size: 13px; margin-top: 8px; }
+  .footer-box { margin-top: 28px; padding-top: 14px; border-top: 2px solid var(--primary); font-size: 12px; color: #374151; text-align: center; }
+  body.client-mode .edit-only { display: none !important; }
+  body.client-mode .field-row input { border: none; background: transparent; padding: 0; font-weight: 500; color: var(--text); pointer-events: none; }
+  body.client-mode .logo-slot:not(.has-img),
+  body.client-mode .cover-photo-box:not(.has-img) { display: none !important; }
+  body.client-mode .logo-slot { border: none; background: transparent; cursor: default; }
+  body.client-mode .cover-photo-box { border: none; background: transparent; padding: 0; }
+  @media print {
+    body { background: #fff; }
+    .toolbar, .edit-only, .photo-del, .portal-wrap { display: none !important; }
+    .page { box-shadow: none; margin: 0; padding: 12px; max-width: 100%; }
+    .section-body.collapsed { display: block !important; }
+    .section-card, .concern-card, .box-block { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<div id="portal-screen" class="portal-wrap">
+  <h1>Ryan Benedict Inspections</h1>
+  <div class="tagline">Getting you home safe</div>
+  <p style="font-size:14px; color:#374151; margin-bottom:16px;">Enter your <strong>Report Access Code</strong> below to view your home inspection report.</p>
+  <input type="text" id="portal-code-input" class="portal-input" placeholder="e.g. RBI-4829" onkeydown="if(event.key==='Enter') unlockPortal()" />
+  <button class="portal-btn" onclick="unlockPortal()">View Report</button>
+  <div id="portal-status" style="margin-top:12px; font-size:13px; color:#dc2626;"></div>
+  <div style="margin-top:20px; font-size:12px; color:#6b7280;">Need assistance? Call (315) 383-1031 or email inspections@RBI.homes</div>
+</div>
+
+<div id="app-shell" style="display:none;">
+  <div class="toolbar">
+    <div class="toolbar-group">
+      <button id="btn-edit" class="btn active edit-only" onclick="setMode('edit')">Inspector Edit Mode</button>
+      <button id="btn-client" class="btn edit-only" onclick="setMode('client')">Client Preview</button>
+      <button class="btn save-cloud edit-only" onclick="saveReportToCloud()">Save &amp; Generate Client Code</button>
+      <button class="btn print-btn" onclick="printReport()">Print View / Save PDF</button>
+      <button class="btn" onclick="lockPortal()">Lock / Exit</button>
+    </div>
+    <div class="toolbar-group edit-only">
+      <button id="btn-manage" class="btn" onclick="toggleManageOptions()">Manage Options: OFF</button>
+      <button class="btn" onclick="expandAll(true)">Expand All</button>
+      <button class="btn" onclick="expandAll(false)">Collapse All</button>
+      <button class="btn" onclick="exportTemplate()">Export Template</button>
+      <label class="btn" style="margin:0;">Import Template <input type="file" accept=".json" onchange="importTemplate(event)" hidden></label>
+    </div>
+    <div class="toolbar-group" id="client-expand-controls" style="display:none;">
+      <button class="btn" onclick="expandAll(true)">Expand All</button>
+      <button class="btn" onclick="expandAll(false)">Collapse All</button>
+    </div>
+  </div>
+
+  <div class="page">
+    <div class="cloud-bar edit-only">
+      <div>
+        <strong>Active Client Access Code:</strong>
+        <input type="text" id="active-access-code" style="padding:4px 8px; border:1px solid #9ca3af; border-radius:4px; font-weight:700; width:140px; text-transform:uppercase;" placeholder="Auto-generated" />
+        <button class="btn-sm" onclick="copyAccessCode()">Copy Code</button>
+      </div>
+      <div>
+        <strong>Saved Reports:</strong>
+        <select id="saved-reports-select" onchange="loadSelectedCloudReport(this.value)" style="padding:4px 8px; border-radius:4px; border:1px solid #9ca3af; max-width:220px;">
+          <option value="">-- New Blank Report --</option>
+        </select>
+        <button class="btn-sm btn-danger" onclick="deleteSelectedCloudReport()">Delete</button>
+      </div>
+    </div>
+
+    <div class="header-box">
+      <label class="logo-slot" id="logo-slot" title="Click to upload RBI logo">
+        <span id="logo-placeholder">+ Upload RBI Logo</span>
+        <img id="logo-img" style="display:none;" alt="RBI Logo" />
+        <input type="file" accept="image/*" class="edit-only" onchange="handleSinglePhoto(event, 'logo')" hidden />
+      </label>
+      <div class="brand-title">
+        <h1>Ryan Benedict Inspections</h1>
+        <div class="tagline">Getting you home safe</div>
+        <div style="font-size:13px; color:#374151;">Phone: (315) 383-1031 &nbsp;|&nbsp; Email: inspections@RBI.homes &nbsp;|&nbsp; Web: RBI.homes</div>
+      </div>
+    </div>
+
+    <div class="welcome-msg">
+      <strong>Welcome and thank you for choosing Ryan Benedict Inspections!</strong><br>
+      Please read this report in its entirety. This report is designed to be as thorough as possible, but also clear and concise. If you have any questions please contact us at <strong>(315) 383-1031</strong> or <strong>inspections@RBI.homes</strong>.
+    </div>
+
+    <div class="cover-photo-box" id="cover-photo-box">
+      <label class="btn-sm edit-only" style="display:inline-block; margin-bottom:8px;">
+        + Upload Inspected Home Cover Photo
+        <input type="file" accept="image/*" onchange="handleSinglePhoto(event, 'cover')" hidden />
+      </label>
+      <img id="cover-img" style="display:none;" alt="Inspected Property" />
+    </div>
+
+    <div class="meta-grid">
+      <div class="meta-card">
+        <h3>Client &amp; Property Information</h3>
+        <div class="field-row"><label>Client Name</label><input type="text" id="c_name" placeholder="Enter client name" /></div>
+        <div class="field-row"><label>Client Email</label><input type="email" id="c_email" placeholder="client@example.com" /></div>
+        <div class="field-row"><label>Client Phone</label><input type="text" id="c_phone" placeholder="(555) 555-5555" /></div>
+        <div class="field-row"><label>Property Street Address</label><input type="text" id="c_addr" placeholder="123 Main St" /></div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <div class="field-row"><label>State</label><input type="text" id="c_state" value="NY" /></div>
+          <div class="field-row"><label>Zip Code</label><input type="text" id="c_zip" placeholder="13082" /></div>
+        </div>
+        <div class="field-row"><label>Inspection Date</label><input type="date" id="c_date" /></div>
+      </div>
+
+      <div class="meta-card">
+        <h3>Inspector Information</h3>
+        <div class="field-row"><label>Inspection Company</label><input type="text" id="i_comp" value="Ryan Benedict Inspections" /></div>
+        <div class="field-row"><label>Inspector Name</label><input type="text" id="i_name" value="Ryan Benedict" /></div>
+        <div class="field-row"><label>NY State License Number</label><input type="text" id="i_lic" value="16000126337" /></div>
+        <div class="field-row"><label>Inspector Phone</label><input type="text" id="i_phone" value="(315) 383-1031" /></div>
+        <div class="field-row"><label>Inspector Email</label><input type="email" id="i_email" value="inspections@RBI.homes" /></div>
+      </div>
+    </div>
+
+    <div class="box-block" id="disclaimers-block">
+      <h2>Inspection Disclaimers &amp; Scope</h2>
+      <div id="disclaimers-list"></div>
+      <button class="btn-sm edit-only" style="margin-top:8px;" onclick="addDisclaimer()">+ Add Disclaimer</button>
+    </div>
+
+    <div class="box-block">
+      <h2>Report Findings &amp; Severity Definitions</h2>
+      <p style="font-size:13px; margin:0 0 8px;">On a home inspection report, these six labels categorize findings by urgency and action, ranging from immediate physical hazards to routine upkeep and general notes.</p>
+      <div class="sev-legend">
+        <div><span class="sev-badge sev-safety">Safety</span> Flags a condition posing an immediate risk of injury, fire, shock, or health hazards that requires prompt attention.</div>
+        <div><span class="sev-badge sev-repair">Repair</span> Identifies a broken, defective, or non-functioning component that needs fixing or replacement to prevent further damage.</div>
+        <div><span class="sev-badge sev-evaluate">Evaluate</span> Recommends hiring a licensed specialist to inspect a potential problem or hidden area that goes beyond a visual check.</div>
+        <div><span class="sev-badge sev-maintenance">Maintenance</span> Points out routine, ongoing upkeep—like cleaning gutters or sealing caulk—needed to keep the home in good working order.</div>
+        <div><span class="sev-badge sev-monitor">Monitor</span> Notes a stable condition with minor wear or past signs of trouble that you should watch over time for changes.</div>
+        <div><span class="sev-badge sev-comment">Comment</span> Provides general informational notes, location details, or helpful tips about a system without flagging a defect.</div>
+      </div>
+    </div>
+
+    <div class="box-block" id="summary-block" style="display:none;">
+      <h2>Report Summary</h2>
+      <div id="summary-content"></div>
+    </div>
+
+    <div id="sections-container"></div>
+
+    <div class="footer-box">
+      This home inspection is a visual non-intrusive inspection performed by a licensed home inspector in accordance with the current New York State Standards of Practice for Home Inspectors and New York State Code of Ethics and Regulations for Home Inspectors. For more information visit: <a href="https://ny.gov" target="_blank">https://ny.gov</a>
+    </div>
+  </div>
+</div>
+<script>
+const INSPECTOR_PIN = "012357";
+const STORAGE_KEY = "rbi_report_template_v2";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDi3oGMLJTiSVYsaCe2TjCremUeyzxzlv",
+  authDomain: "firebaseapp.com",
+  projectId: "rbi-reports",
+  storageBucket: "rbi-reports.firebasestorage.app",
+  messagingSenderId: "357585263439",
+  appId: "1:357585263439:web:1b470c4a8076c4fa8b8cba"
+};
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+
+let currentMode = 'edit';
+let manageOptionsMode = false;
+let logoDataUrl = '';
+let coverDataUrl = '';
+
+const defaultData = {
+  disclaimers: [
+    { id: 'd1', checked: true, title: 'SOP Disclaimer', text: 'This home inspection is performed by a licensed inspector in accordance with New York State Home Inspection Standards of Practice and New York State Code of Ethics. For more information visit: https://ny.gov' },
+    { id: 'd2', checked: true, title: 'Visual Report Disclaimer', text: 'This home inspection is performed by visual observation of the home and its components. The home inspector shall not move items, uncover surfaces, or operate valves for required visual inspection, as per New York State Standards of Practice. Any items, surfaces, or areas that are not readily accessible will not be inspected in this report.' },
+    { id: 'd3', checked: true, title: 'Non-Warranty Disclaimer', text: 'This home inspection is a report of the safety, operation, and condition of the home and its components at the time and date of inspection. This inspection does not serve as any kind of warranty or future guarantee for the inspected home or the components within.' },
+    { id: 'd4', checked: true, title: 'Mold / Asbestos Disclaimer', text: 'The home inspector will note any presence of mold-like or asbestos-like substances in the home, however the home inspector is not qualified to provide an assessment or treatment plan on these substances. Any mention of mold-like or asbestos-like substances, or concerns about them, should be further evaluated by a qualified contractor.' },
+    { id: 'd5', checked: true, title: 'Codes Disclaimer', text: 'This home inspection does not evaluate or report on the code compliance of the home. There is no pass or fail component to this inspection. For information regarding code compliance contact your local town office or visit https://up.codes' },
+    { id: 'd6', checked: true, title: 'Smoke Alarm Disclaimer', text: 'This home inspection does not test the operation nor assess the location of any smoke and carbon monoxide detectors. The home inspector recommends having all smoke detectors and carbon monoxide detectors evaluated and replaced by a qualified contractor.' },
+    { id: 'd7', checked: true, title: 'Locks Disclaimer', text: 'The home inspector recommends having all locks and knobs re-keyed by a qualified locksmith and to reset garage door opener devices. Reset devices and a new key set for the home provides security for the new occupants and ensures that no past keys or devices allow access to the home.' },
+    { id: 'd8', checked: true, title: 'Regular Maintenance Disclaimer', text: 'The home inspector recommends regular maintenance of house appliances and components by a qualified contractor in accordance with manufacturer\'s specifications. Regular maintenance supports proper function and increased longevity of home appliances and components.' },
+    { id: 'd9', checked: false, title: 'Septic Disclaimer', text: 'This home inspection does not include an inspection of septic systems as per New York State Home Inspection Standards of Practice. It is recommended that a qualified septic contractor be contacted for further evaluation of septic system.' },
+    { id: 'd10', checked: false, title: 'Radon Disclaimer', text: 'This home inspection does not include a Radon test. Radon is a colorless, odorless, radioactive gas listed by the US Environmental Protection Agency as the second leading cause of lung cancer in the US. Radon testing is an ancillary service provided by Ryan Benedict Inspections and can be requested by the client for an additional cost. The client for this report did not request a radon test.' }
+  ],
+  sections: [
+    {
+      id: 's_gen', title: 'General Information', collapsed: false, isGeneral: true, generalPhotos: [], concerns: [],
+      fields: [
+        { id: 'g_start', label: 'Start Time', value: '' },
+        { id: 'g_end', label: 'End Time', value: '' },
+        { id: 'g_present', label: 'Present at Inspection', value: '' },
+        { id: 'g_occ', label: 'House Is', value: '' },
+        { id: 'g_age', label: 'Approx Age', value: '' },
+        { id: 'g_weather', label: 'Weather', value: '' },
+        { id: 'g_temp', label: 'Temperature', value: '' },
+        { id: 'g_ground', label: 'Ground Condition', value: '' },
+        { id: 'g_excl', label: 'Excluded from Inspection', value: '' }
+      ]
+    },
+    {
+      id: 's_roof', title: 'Roof & Ventilation', collapsed: true, generalPhotos: [], concerns: [],
+      items: [
+        { id: 'r1', label: 'Roof Inspection Method', type: 'pills', options: ['Walked roof', 'From ladder at eaves', 'From ground with binoculars', 'Drone'], selected: [] },
+        { id: 'r2', label: 'Roof Type', type: 'pills', options: ['Gable', 'Hip', 'Gambrel', 'Mansard', 'Flat', 'Shed'], selected: [] },
+        { id: 'r3', label: 'Roof Covering', type: 'pills', options: ['Asphalt shingle', 'Architectural shingle', 'Metal', 'Slate', 'Rubber / EPDM', 'Wood shake'], selected: [] },
+        { id: 'r4', label: 'Roof Approximate Age', type: 'pills', options: ['New / Recent', 'Midlife', 'Older / Nearing end of life'], selected: [] },
+        { id: 'r5', label: 'Roof Penetrations', type: 'pills', options: ['Plumbing vent pipes', 'Chimney', 'Exhaust vents', 'Skylights'], selected: [] },
+        { id: 'r6', label: 'Gutter Material', type: 'pills', options: ['Aluminum', 'Vinyl', 'Galvanized steel', 'Copper', 'None'], selected: [] },
+        { id: 'r7', label: 'Gutter Extensions Present', type: 'toggle', val: false, hidden: false, sev: 'comment' },
+        { id: 'r8', label: 'Chimney Construction', type: 'pills', options: ['Exterior', 'Interior', 'Brick', 'Stone', 'Metal flue', 'None'], selected: [] },
+        { id: 'r9', label: 'Spark Arrester / Rain Cap', type: 'toggle', val: false, hidden: false, sev: 'comment' },
+        { id: 'r10', label: 'Chimney Flue & Crown', type: 'pills', options: ['Acceptable', 'Not visible', 'Cracked crown', 'Deteriorated mortar'], selected: [] },
+        { id: 'r11', label: 'Roof Ventilation', type: 'pills', options: ['Ridge vent', 'Soffit vents', 'Gable vents', 'Box / turtle vents', 'Power fan', 'None noted'], selected: [] }
+      ]
+    },
+    {
+      id: 's_ext', title: 'Exterior Walls', collapsed: true, generalPhotos: [], concerns: [],
+      items: [
+        { id: 'e1', label: 'Wall Structure', type: 'pills', options: ['Wood frame', 'Masonry', 'Covered / Not visible'], selected: [] },
+        { id: 'e2', label: 'Wall Covering Material', type: 'pills', options: ['Vinyl siding', 'Wood siding', 'Wood shingles', 'Brick', 'Stucco', 'Fiber cement', 'Aluminum siding'], selected: [] },
+        { id: 'e3', label: 'Condition of Wall', type: 'pills', options: ['Acceptable', 'Deteriorated areas', 'Peeling paint', 'Damaged / missing sections'], selected: [] },
+        { id: 'e4', label: 'Trim Material & Condition', type: 'pills', options: ['Wood - Acceptable', 'Wood - Needs repair', 'Aluminum wrapped - Acceptable', 'Vinyl / PVC - Acceptable'], selected: [] },
+        { id: 'e5', label: 'Exterior Doors & Windows', type: 'pills', options: ['Acceptable', 'Missing screens/storms', 'Deteriorated sills/trim', 'Inoperable windows noted'], selected: [] },
+        { id: 'e6', label: 'Main Entry Porch & Steps', type: 'pills', options: ['Concrete', 'Wood', 'Composite', 'Stone / Brick', 'Railing present', 'Missing railing'], selected: [] },
+        { id: 'e7', label: 'Electrical Service Type', type: 'pills', options: ['Overhead', 'Underground'], selected: [] },
+        { id: 'e8', label: 'Drip Loop Present', type: 'toggle', val: true, hidden: false, sev: 'comment' },
+        { id: 'e9', label: 'Service Size & Voltage', type: 'pills', options: ['100 Amp', '150 Amp', '200 Amp', '60 Amp', '120/240 Volts'], selected: [] },
+        { id: 'e10', label: 'Meter Caulking Acceptable', type: 'toggle', val: true, hidden: false, sev: 'comment' }
+      ]
+    },
+    {
+      id: 's_grounds', title: 'Exterior Grounds', collapsed: true, generalPhotos: [], concerns: [],
+      items: [
+        { id: 'gr1', label: 'Exterior Foundation Walls', type: 'pills', options: ['Poured concrete', 'Concrete block', 'Stone', 'Brick', 'Stucco / Parge coated'], selected: [] },
+        { id: 'gr2', label: 'Foundation Condition Observed', type: 'pills', options: ['Acceptable', 'Minor hairline cracks', 'Deteriorated surface / spalling', 'Covered by vegetation/siding'], selected: [] },
+        { id: 'gr3', label: 'Grading Within 6ft of House', type: 'pills', options: ['Slopes away', 'About level', 'Slopes toward house'], selected: [] },
+        { id: 'gr4', label: 'Driveway & Walkway', type: 'pills', options: ['Asphalt - Acceptable', 'Concrete - Acceptable', 'Gravel - Acceptable', 'Pavers - Acceptable', 'Cracked / Uneven'], selected: [] },
+        { id: 'gr5', label: 'Patio / Deck', type: 'pills', options: ['None', 'Concrete patio', 'Paver patio', 'Wood deck', 'Composite deck', 'Guardrail/handrail acceptable'], selected: [] },
+        { id: 'gr6', label: 'Trees / Shrubs Contacting House', type: 'toggle', val: false, hidden: false, sev: 'maintenance' },
+        { id: 'gr7', label: 'Well Head Visible & Capped', type: 'toggle', val: false, hidden: true, sev: 'comment' }
+      ]
+    },
+    {
+      id: 's_gar', title: 'Garage (Attached / Detached)', collapsed: true, generalPhotos: [], concerns: [],
+      items: [
+        { id: 'ga1', label: 'Garage Type & Bays', type: 'pills', options: ['Attached', 'Detached', '1-Car', '2-Car', '3-Car'], selected: [] },
+        { id: 'ga2', label: 'Floor & Walls', type: 'pills', options: ['Concrete floor - Acceptable', 'Cracked / settled floor', 'Exposed framing', 'Drywall / Fire separation intact'], selected: [] },
+        { id: 'ga3', label: 'Overhead Doors & Springs', type: 'pills', options: ['Metal', 'Wood', 'Torsion spring', 'Extension springs with safety cables', 'Missing safety cables'], selected: [] },
+        { id: 'ga4', label: 'Electric Opener & Auto-Reverse', type: 'toggle', val: true, hidden: false, sev: 'comment' },
+        { id: 'ga5', label: 'Photo-Electric Safety Sensors', type: 'toggle', val: true, hidden: false, sev: 'safety' },
+        { id: 'ga6', label: 'Garage Sub-Panel Present', type: 'toggle', val: false, hidden: true, sev: 'comment' }
+      ]
+    },
+    {
+      id: 's_attic', title: 'Attic', collapsed: true, generalPhotos: [], concerns: [],
+      items: [
+        { id: 'at1', label: 'Attic Access & Method', type: 'pills', options: ['Scuttle hole', 'Pull-down stairs', 'Walk-up stairs', 'Entered attic', 'Inspected from hatch', 'No access'], selected: [] },
+        { id: 'at2', label: 'Roof Framing & Decking', type: 'pills', options: ['Rafters', 'Trusses', 'Plywood / OSB sheathing', 'Plank boards', 'Acceptable'], selected: [] },
+        { id: 'at3', label: 'Moisture Penetration / Stains', type: 'toggle', val: false, hidden: false, sev: 'evaluate' },
+        { id: 'at4', label: 'Insulation Material & Location', type: 'pills', options: ['Fiberglass batts', 'Blown-in cellulose', 'Blown-in fiberglass', 'Spray foam', 'Between ceiling joists', 'None noted'], selected: [] },
+        { id: 'at5', label: 'Bath / Kitchen Vents Exhaust Exterior', type: 'toggle', val: true, hidden: false, sev: 'repair' }
+      ]
+    },
+    {
+      id: 's_int', title: 'General Interior', collapsed: true, generalPhotos: [], concerns: [],
+      items: [
+        { id: 'in1', label: 'Walls & Ceilings', type: 'pills', options: ['Drywall', 'Plaster', 'Wood paneling', 'Acceptable', 'Stains noted', 'Cracks / damage noted'], selected: [] },
+        { id: 'in2', label: 'Floor Coverings & Structure', type: 'pills', options: ['Hardwood', 'Carpet', 'Laminate / Vinyl', 'Tile', 'Acceptable', 'Noticeable slope / bounce'], selected: [] },
+        { id: 'in3', label: 'Primary Windows & Interior Doors', type: 'pills', options: ['Vinyl', 'Wood', 'Double-pane insulated', 'Single-pane', 'Operated representative number - Acceptable'], selected: [] },
+        { id: 'in4', label: 'Stairs & Handrails Acceptable', type: 'toggle', val: true, hidden: false, sev: 'safety' },
+        { id: 'in5', label: 'Smoke & CO Detectors Present', type: 'toggle', val: true, hidden: false, sev: 'safety' }
+      ]
+    },
+    {
+      id: 's_fire', title: 'Fireplace / Solid Fuel Heating', collapsed: true, generalPhotos: [], concerns: [],
+      items: [
+        { id: 'fp1', label: 'Fireplace / Stove Type', type: 'pills', options: ['Masonry fireplace', 'Factory-built fireplace', 'Gas insert', 'Wood stove', 'Pellet stove'], selected: [] },
+        { id: 'fp2', label: 'Damper Operable', type: 'toggle', val: true, hidden: false, sev: 'repair' },
+        { id: 'fp3', label: 'Hearth Extension & Clearances', type: 'pills', options: ['Acceptable', 'Inadequate hearth depth', 'Flammables too close', 'Recommend Level 2 chimney inspection'], selected: [] }
+      ]
+    },
+    {
+      id: 's_kit', title: 'Kitchen', collapsed: true, generalPhotos: [], concerns: [],
+      items: [
+        { id: 'k1', label: 'Cabinets & Countertops', type: 'pills', options: ['Wood cabinets', 'Laminate counters', 'Granite / Quartz counters', 'Secure & acceptable'], selected: [] },
+        { id: 'k2', label: 'Sink & Plumbing Flow / Drainage', type: 'pills', options: ['Stainless steel', 'Porcelain / Composite', 'Functional flow & drainage acceptable', 'Active leak noted'], selected: [] },
+        { id: 'k3', label: 'Appliances Tested', type: 'pills', options: ['Range / Oven', 'Cooktop', 'Dishwasher', 'Disposal', 'Refrigerator', 'Range hood'], selected: [] },
+        { id: 'k4', label: 'GFCI Protection Present & Tested', type: 'toggle', val: true, hidden: false, sev: 'safety' }
+      ]
+    },
+    {
+      id: 's_bath', title: 'Bathrooms', collapsed: true, generalPhotos: [], concerns: [],
+      items: [
+        { id: 'b1', label: 'Fixtures & Surround', type: 'pills', options: ['Tub / Shower combo', 'Stall shower', 'Fiberglass / Acrylic surround', 'Tile surround', 'Caulking acceptable', 'Needs re-caulking'], selected: [] },
+        { id: 'b2', label: 'Toilet, Sink & Drainage', type: 'pills', options: ['Toilet secure & flushes properly', 'Loose toilet', 'Functional flow & drainage acceptable', 'Active leak noted'], selected: [] },
+        { id: 'b3', label: 'Exhaust Fan Vents to Exterior', type: 'toggle', val: true, hidden: false, sev: 'maintenance' },
+        { id: 'b4', label: 'GFCI Outlet Protection Present', type: 'toggle', val: true, hidden: false, sev: 'safety' }
+      ]
+    },
+    {
+      id: 's_laun', title: 'Laundry', collapsed: true, generalPhotos: [], concerns: [],
+      items: [
+        { id: 'l1', label: 'Location & Hookups', type: 'pills', options: ['Basement', 'First floor', 'Second floor', '240V outlet', 'Gas hookup', 'Water shutoffs noted'], selected: [] },
+        { id: 'l2', label: 'Dryer Vent Path & Material', type: 'pills', options: ['Vents to exterior', 'Rigid metal duct', 'Flexible ribbed metal', 'Plastic / vinyl foil (unsafe)', 'Needs cleaning'], selected: [] },
+        { id: 'l3', label: 'Washer Overflow Pan Present', type: 'toggle', val: false, hidden: true, sev: 'comment' }
+      ]
+    },
+    {
+      id: 's_base', title: 'Basement & Crawlspace', collapsed: true, generalPhotos: [], concerns: [],
+      items: [
+        { id: 'bs1', label: 'Space Type & Access', type: 'pills', options: ['Full basement', 'Partial basement', 'Crawlspace', 'Interior stairs', 'Exterior hatch / bulkhead', 'Vapor barrier present'], selected: [] },
+        { id: 'bs2', label: 'Foundation & Framing Structure', type: 'pills', options: ['Poured concrete', 'Concrete block', 'Stone', 'Wood joists', 'Steel columns', 'Wood posts', 'Acceptable'], selected: [] },
+        { id: 'bs3', label: 'Moisture / Water Stains Observed', type: 'toggle', val: false, hidden: false, sev: 'evaluate' },
+        { id: 'bs4', label: 'Sump Pump & Floor Drain', type: 'pills', options: ['Sump pump tested - Operational', 'No sump pump', 'Floor drain present', 'Dehumidifier present'], selected: [] }
+      ]
+    },
+    {
+      id: 's_heat', title: 'Heating System', collapsed: true, generalPhotos: [], concerns: [],
+      items: [
+        { id: 'h1', label: 'Equipment Type & Fuel', type: 'pills', options: ['Forced air furnace', 'Hot water boiler', 'Steam boiler', 'Heat pump', 'Natural gas', 'Propane', 'Fuel oil', 'Electric'], selected: [] },
+        { id: 'h2', label: 'Distribution & Flue Pipes', type: 'pills', options: ['Ductwork', 'Baseboard radiators', 'Cast iron radiators', 'Radiant floor', 'Metal flue pipe acceptable', 'PVC high-efficiency vent'], selected: [] },
+        { id: 'h3', label: 'Operated via Normal Controls', type: 'toggle', val: true, hidden: false, sev: 'repair' },
+        { id: 'h4', label: 'Emergency Shutoff Switch Present', type: 'toggle', val: true, hidden: false, sev: 'safety' }
+      ]
+    },
+    {
+      id: 's_ac', title: 'Air Conditioning', collapsed: true, generalPhotos: [], concerns: [],
+      items: [
+        { id: 'ac1', label: 'System Type & Power', type: 'pills', options: ['Central split system', 'Ductless mini-split', 'Heat pump', '240V disconnect present', 'None'], selected: [] },
+        { id: 'ac2', label: 'Condenser & Refrigerant Line', type: 'pills', options: ['Level pad', 'Fins clean & acceptable', 'Insulation intact', 'Damaged / missing line insulation'], selected: [] },
+        { id: 'ac3', label: 'Operated & Produced Cool Air', type: 'toggle', val: true, hidden: false, sev: 'repair' }
+      ]
+    },
+    {
+      id: 's_plumb', title: 'Plumbing & Water Heater', collapsed: true, generalPhotos: [], concerns: [],
+      items: [
+        { id: 'p1', label: 'Water Service & Main Entry Pipe', type: 'pills', options: ['Public water', 'Private well', 'Copper', 'PEX', 'Galvanized', 'Lead', 'Plastic / HDPE'], selected: [] },
+        { id: 'p2', label: 'Interior Supply & Waste Piping', type: 'pills', options: ['Copper', 'PEX', 'CPVC', 'PVC', 'ABS', 'Cast iron', 'Galvanized'], selected: [] },
+        { id: 'p3', label: 'Main Shutoff & Cleanout Located', type: 'pills', options: ['Basement front wall', 'Utility room', 'Crawlspace', 'Main cleanout visible'], selected: [] },
+        { id: 'p4', label: 'Water Heater Type, Fuel & Capacity', type: 'pills', options: ['Tank', 'Tankless', 'Natural gas', 'Electric', 'Propane', 'Indirect', '40 Gal', '50 Gal', '75 Gal'], selected: [] },
+        { id: 'p5', label: 'TPR Valve & Discharge Pipe Intact', type: 'toggle', val: true, hidden: false, sev: 'safety' }
+      ]
+    },
+    {
+      id: 's_elec', title: 'Electrical System', collapsed: true, generalPhotos: [], concerns: [],
+      items: [
+        { id: 'el1', label: 'Main Panel Location & Rating', type: 'pills', options: ['Basement', 'Garage', 'Utility room', '100 Amp', '150 Amp', '200 Amp', '60 Amp', 'Circuit breakers', 'Fuses'], selected: [] },
+        { id: 'el2', label: 'Service & Branch Wiring', type: 'pills', options: ['Copper service conductors', 'Aluminum service conductors', 'Romex / NM cable', 'BX / Armored cable', 'Knob & tube noted', 'Aluminum branch wiring noted'], selected: [] },
+        { id: 'el3', label: 'Grounding & Panel Cover Secure', type: 'toggle', val: true, hidden: false, sev: 'safety' },
+        { id: 'el4', label: 'Double-Tapped Breakers / Open Slots', type: 'toggle', val: false, hidden: false, sev: 'repair' }
+      ]
+    },
+    {
+      id: 's_anc', title: 'Ancillary Services (Well, Septic, Radon)', collapsed: true, generalPhotos: [], concerns: [],
+      items: [
+        { id: 'an1', label: 'Ancillary Tests Performed', type: 'pills', options: ['None requested', 'Well flow test', 'Water purity sample', 'Septic dye test', 'Radon canisters placed'], selected: [] }
+      ]
+    }
+  ]
+};
+
+let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || JSON.parse(JSON.stringify(defaultData));
+
+function saveTemplateLocal() {
+  try {
+    const slim = JSON.parse(JSON.stringify(state));
+    slim.sections.forEach(s => { s.generalPhotos = []; s.concerns = []; });
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(slim));
+  } catch (e) {}
+}
+
+async function unlockPortal() {
+  const raw = document.getElementById('portal-code-input').value.trim();
+  const status = document.getElementById('portal-status');
+  if (!raw) { status.textContent = 'Please enter an Access Code or Inspector PIN.'; return; }
+
+  if (raw === INSPECTOR_PIN) {
+    status.textContent = '';
+    document.getElementById('portal-screen').style.display = 'none';
+    document.getElementById('app-shell').style.display = 'block';
+    setMode('edit');
+    refreshCloudDropdown();
+    return;
+  }
+
+  const code = raw.toUpperCase();
+  status.style.color = '#374151';
+  status.textContent = 'Looking up report...';
+  try {
+    const doc = await db.collection('reports').doc(code).get();
+    if (!doc.exists) {
+      status.style.color = '#dc2626';
+      status.textContent = 'Invalid Access Code. Please check your code or call (315) 383-1031.';
+      return;
+    }
+    const data = doc.data();
+    applyLoadedReport(data);
+    document.getElementById('portal-screen').style.display = 'none';
+    document.getElementById('app-shell').style.display = 'block';
+    setMode('client');
+  } catch (err) {
+    status.style.color = '#dc2626';
+    status.textContent = 'Connection error: ' + err.message;
+  }
+}
+
+function lockPortal() {
+  document.getElementById('app-shell').style.display = 'none';
+  document.getElementById('portal-screen').style.display = 'block';
+  document.getElementById('portal-code-input').value = '';
+  document.getElementById('portal-status').textContent = '';
+}
+
+function setMode(mode) {
+  currentMode = mode;
+  document.body.classList.toggle('client-mode', mode === 'client');
+  const btnE = document.getElementById('btn-edit');
+  const btnC = document.getElementById('btn-client');
+  if (btnE) btnE.classList.toggle('active', mode === 'edit');
+  if (btnC) btnC.classList.toggle('active', mode === 'client');
+  document.getElementById('client-expand-controls').style.display = mode === 'client' ? 'flex' : 'none';
+  renderAll();
+}
+
+function printReport() {
+  const prev = currentMode;
+  if (prev !== 'client') setMode('client');
+  setTimeout(() => { window.print(); }, 150);
+}
+
+function toggleManageOptions() {
+  manageOptionsMode = !manageOptionsMode;
+  const btn = document.getElementById('btn-manage');
+  btn.textContent = 'Manage Options: ' + (manageOptionsMode ? 'ON' : 'OFF');
+  btn.classList.toggle('active', manageOptionsMode);
+  renderSections();
+}
+
+function expandAll(open) {
+  state.sections.forEach(s => s.collapsed = !open);
+  renderSections();
+}
+
+function compressImage(file, maxWidth = 800, quality = 0.65) {
+  return new Promise(resolve => {
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(1, maxWidth / img.width);
+        const canvas = document.createElement('canvas');
+        canvas.width = img.width * scale;
+        canvas.height = img.height * scale;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+async function handleSinglePhoto(e, target) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const dataUrl = await compressImage(file, target === 'logo' ? 400 : 900, 0.72);
+  if (target === 'logo') {
+    logoDataUrl = dataUrl;
+    document.getElementById('logo-img').src = dataUrl;
+    document.getElementById('logo-img').style.display = 'block';
+    document.getElementById('logo-placeholder').style.display = 'none';
+    document.getElementById('logo-slot').classList.add('has-img');
+  } else {
+    coverDataUrl = dataUrl;
+    document.getElementById('cover-img').src = dataUrl;
+    document.getElementById('cover-img').style.display = 'block';
+    document.getElementById('cover-photo-box').classList.add('has-img');
+  }
+}
+
+async function addPhotos(e, sIdx, cIdx) {
+  const files = Array.from(e.target.files);
+  for (const file of files) {
+    const dataUrl = await compressImage(file, 750, 0.62);
+    if (cIdx === null) state.sections[sIdx].generalPhotos.push(dataUrl);
+    else state.sections[sIdx].concerns[cIdx].photos.push(dataUrl);
+  }
+  renderSections();
+}
+
+function getMetadataValues() {
+  const ids = ['c_name','c_email','c_phone','c_addr','c_state','c_zip','c_date','i_comp','i_name','i_lic','i_phone','i_email'];
+  const meta = {};
+  ids.forEach(id => { meta[id] = document.getElementById(id).value; });
+  return meta;
+}
+
+function applyLoadedReport(data) {
+  if (data.meta) {
+    Object.keys(data.meta).forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.value = data.meta[id] || '';
+    });
+  }
+  if (data.logoDataUrl) {
+    logoDataUrl = data.logoDataUrl;
+    document.getElementById('logo-img').src = logoDataUrl;
+    document.getElementById('logo-img').style.display = 'block';
+    document.getElementById('logo-placeholder').style.display = 'none';
+    document.getElementById('logo-slot').classList.add('has-img');
+  }
+  if (data.coverDataUrl) {
+    coverDataUrl = data.coverDataUrl;
+    document.getElementById('cover-img').src = coverDataUrl;
+    document.getElementById('cover-img').style.display = 'block';
+    document.getElementById('cover-photo-box').classList.add('has-img');
+  } else {
+    coverDataUrl = '';
+    document.getElementById('cover-img').style.display = 'none';
+    document.getElementById('cover-photo-box').classList.remove('has-img');
+  }
+  if (data.reportState) {
+    state = data.reportState;
+  }
+  if (data.accessCode) {
+    document.getElementById('active-access-code').value = data.accessCode;
+  }
+  renderAll();
+}
+
+async function saveReportToCloud() {
+  let code = document.getElementById('active-access-code').value.trim().toUpperCase();
+  if (!code) {
+    const rand = Math.floor(1000 + Math.random() * 9000);
+    code = 'RBI-' + rand;
+    document.getElementById('active-access-code').value = code;
+  }
+  const meta = getMetadataValues();
+  const label = (meta.c_addr || meta.c_name || 'Untitled') + ' (' + code + ')';
+  const payload = {
+    accessCode: code,
+    label: label,
+    updatedAt: new Date().toISOString(),
+    meta: meta,
+    logoDataUrl: logoDataUrl,
+    coverDataUrl: coverDataUrl,
+    reportState: state
+  };
+  try {
+    await db.collection('reports').doc(code).set(payload);
+    saveTemplateLocal();
+    await refreshCloudDropdown(code);
+    alert('Saved to cloud! Client Access Code: ' + code);
+  } catch (err) {
+    alert('Error saving report (check photo count or Firestore rules): ' + err.message);
+  }
+}
+
+async function refreshCloudDropdown(selectedCode = '') {
+  const sel = document.getElementById('saved-reports-select');
+  if (!sel) return;
+  sel.innerHTML = '<option value="">-- New Blank Report --</option>';
+  try {
+    const snap = await db.collection('reports').get();
+    snap.forEach(doc => {
+      const d = doc.data();
+      const opt = document.createElement('option');
+      opt.value = doc.id;
+      opt.textContent = d.label || doc.id;
+      if (doc.id === selectedCode) opt.selected = true;
+      sel.appendChild(opt);
+    });
+  } catch (e) {}
+}
+
+async function loadSelectedCloudReport(code) {
+  if (!code) {
+    state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || JSON.parse(JSON.stringify(defaultData));
+    document.getElementById('active-access-code').value = '';
+    ['c_name','c_email','c_phone','c_addr','c_zip','c_date'].forEach(id => document.getElementById(id).value = '');
+    coverDataUrl = '';
+    document.getElementById('cover-img').style.display = 'none';
+    document.getElementById('cover-photo-box').classList.remove('has-img');
+    renderAll();
+    return;
+  }
+  const doc = await db.collection('reports').doc(code).get();
+  if (doc.exists) applyLoadedReport(doc.data());
+}
+
+async function deleteSelectedCloudReport() {
+  const code = document.getElementById('saved-reports-select').value;
+  if (!code) return;
+  if (!confirm('Delete saved report ' + code + ' permanently?')) return;
+  await db.collection('reports').doc(code).delete();
+  await loadSelectedCloudReport('');
+  await refreshCloudDropdown();
+}
+
+function copyAccessCode() {
+  const val = document.getElementById('active-access-code').value.trim();
+  if (!val) { alert('Click "Save & Generate Client Code" first.'); return; }
+  navigator.clipboard.writeText(val);
+  alert('Copied Client Access Code: ' + val);
+}
+
+function renderDisclaimers() {
+  const wrap = document.getElementById('disclaimers-list');
+  wrap.innerHTML = '';
+  state.disclaimers.forEach((d, idx) => {
+    if (currentMode === 'client' && !d.checked) return;
+    const div = document.createElement('div');
+    div.className = 'disclaimer-item';
+    if (currentMode === 'edit') {
+      div.innerHTML = `
+        <div style="display:flex; gap:8px; align-items:flex-start;">
+          <input type="checkbox" ${d.checked ? 'checked' : ''} onchange="state.disclaimers[${idx}].checked=this.checked; saveTemplateLocal();" style="margin-top:4px;">
+          <div style="flex:1;">
+            <input type="text" value="${escapeHtml(d.title)}" onchange="state.disclaimers[${idx}].title=this.value; saveTemplateLocal();" style="font-weight:700; width:100%; border:1px solid #e5e7eb; padding:3px 6px; margin-bottom:4px; border-radius:4px;">
+            <textarea onchange="state.disclaimers[${idx}].text=this.value; saveTemplateLocal();" style="width:100%; min-height:48px; border:1px solid #e5e7eb; padding:4px 6px; border-radius:4px; font-family:inherit; font-size:12.5px;">${escapeHtml(d.text)}</textarea>
+          </div>
+          <button class="btn-sm btn-danger" onclick="state.disclaimers.splice(${idx},1); saveTemplateLocal(); renderDisclaimers();">Delete</button>
+        </div>`;
+    } else {
+      div.innerHTML = `<strong>${escapeHtml(d.title)}:</strong> ${escapeHtml(d.text)}`;
+    }
+    wrap.appendChild(div);
+  });
+}
+
+function addDisclaimer() {
+  state.disclaimers.push({ id: 'd_' + Date.now(), checked: true, title: 'New Disclaimer', text: 'Enter disclaimer text here...' });
+  saveTemplateLocal();
+  renderDisclaimers();
+}
+
+function isSectionPopulated(sec) {
+  if (sec.isGeneral) return sec.fields.some(f => f.value.trim() !== '') || sec.generalPhotos.length > 0 || sec.concerns.length > 0;
+  const hasItems = sec.items.some(it => (it.type === 'pills' && it.selected.length > 0) || (it.type === 'toggle' && !it.hidden));
+  return hasItems || sec.generalPhotos.length > 0 || sec.concerns.length > 0;
+}
+
+function renderSummary() {
+  const sumBlock = document.getElementById('summary-block');
+  const sumContent = document.getElementById('summary-content');
+  let html = '';
+  state.sections.forEach(sec => {
+    const flaggedToggles = (sec.items || []).filter(it => it.type === 'toggle' && !it.hidden && it.sev !== 'comment');
+    if (sec.concerns.length === 0 && flaggedToggles.length === 0) return;
+    html += `<div style="margin-bottom:12px;"><strong style="color:#1e3a5f;">${escapeHtml(sec.title)}</strong>`;
+    flaggedToggles.forEach(t => {
+      html += `<div style="margin:4px 0 4px 12px; font-size:13px;"><span class="sev-badge sev-${t.sev}">${t.sev}</span> <strong>${escapeHtml(t.label)}:</strong> ${t.val ? 'Yes' : 'No'}</div>`;
+    });
+    sec.concerns.forEach(c => {
+      html += `<div style="margin:4px 0 4px 12px; font-size:13px;"><span class="sev-badge sev-${c.sev}">${c.sev}</span> ${escapeHtml(c.text)}</div>`;
+    });
+    html += `</div>`;
+  });
+  sumBlock.style.display = html ? 'block' : 'none';
+  sumContent.innerHTML = html;
+}
+
+function renderSections() {
+  const container = document.getElementById('sections-container');
+  container.innerHTML = '';
+  state.sections.forEach((sec, sIdx) => {
+    if (currentMode === 'client' && !isSectionPopulated(sec)) return;
+
+    const card = document.createElement('div');
+    card.className = 'section-card';
+
+    const header = document.createElement('div');
+    header.className = 'section-header';
+    header.innerHTML = `<h2>${escapeHtml(sec.title)}</h2><span>${sec.collapsed ? '+ Expand' : '− Collapse'}</span>`;
+    header.onclick = () => { sec.collapsed = !sec.collapsed; renderSections(); };
+    card.appendChild(header);
+
+    const body = document.createElement('div');
+    body.className = 'section-body' + (sec.collapsed ? ' collapsed' : '');
+
+    if (currentMode === 'edit' || sec.generalPhotos.length > 0) {
+      let gpHtml = `<div style="margin-bottom:12px; padding-bottom:10px; border-bottom:1px dashed #d1d5db;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <strong style="font-size:13px; color:#374151;">General Photos</strong>
+          <label class="btn-sm edit-only">+ Add General Photos<input type="file" accept="image/*" multiple onchange="addPhotos(event, ${sIdx}, null)" hidden></label>
+        </div>`;
+      if (sec.generalPhotos.length > 0) {
+        gpHtml += `<div class="photo-grid">` + sec.generalPhotos.map((src, pIdx) => `
+          <div class="photo-thumb"><img src="${src}"><button class="photo-del edit-only" onclick="state.sections[${sIdx}].generalPhotos.splice(${pIdx},1); renderSections();">✕</button></div>`).join('') + `</div>`;
+      }
+      gpHtml += `</div>`;
+      body.innerHTML += gpHtml;
+    }
+
+    if (sec.isGeneral) {
+      const grid = document.createElement('div');
+      grid.style.cssText = 'display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:10px;';
+      sec.fields.forEach((f, fIdx) => {
+        if (currentMode === 'client' && !f.value.trim()) return;
+        const row = document.createElement('div');
+        row.className = 'field-row';
+        row.innerHTML = `<label>${escapeHtml(f.label)}</label><input type="text" value="${escapeHtml(f.value)}" oninput="state.sections[${sIdx}].fields[${fIdx}].value=this.value" placeholder="Enter ${escapeHtml(f.label.toLowerCase())}">`;
+        grid.appendChild(row);
+      });
+      body.appendChild(grid);
+    } else {
+      sec.items.forEach((it, iIdx) => {
+        if (currentMode === 'client') {
+          if (it.type === 'pills' && it.selected.length === 0) return;
+          if (it.type === 'toggle' && it.hidden) return;
+        }
+        const row = document.createElement('div');
+        row.className = 'item-row';
+        row.innerHTML = `<span class="item-label">${escapeHtml(it.label)}</span>`;
+
+        if (it.type === 'pills') {
+          const pWrap = document.createElement('div');
+          pWrap.className = 'pill-wrap';
+          it.options.forEach((opt, oIdx) => {
+            const active = it.selected.includes(opt);
+            if (currentMode === 'client' && !active) return;
+            const pill = document.createElement('span');
+            pill.className = 'pill' + (active ? ' selected' : '');
+            pill.textContent = opt;
+            if (currentMode === 'edit') {
+              pill.onclick = () => {
+                const pos = it.selected.indexOf(opt);
+                if (pos > -1) it.selected.splice(pos, 1); else it.selected.push(opt);
+                renderSections();
+              };
+              if (manageOptionsMode) {
+                const del = document.createElement('span');
+                del.textContent = ' ✕';
+                del.style.color = '#dc2626';
+                del.onclick = (ev) => {
+                  ev.stopPropagation();
+                  it.options.splice(oIdx, 1);
+                  it.selected = it.selected.filter(x => x !== opt);
+                  saveTemplateLocal();
+                  renderSections();
+                };
+                pill.appendChild(del);
+              }
+            }
+            pWrap.appendChild(pill);
+          });
+
+          if (currentMode === 'edit') {
+            const addInp = document.createElement('input');
+            addInp.type = 'text';
+            addInp.placeholder = '+ Type & Enter new option';
+            addInp.style.cssText = 'padding:4px 8px; font-size:12px; border:1px dashed #9ca3af; border-radius:999px; width:175px;';
+            addInp.onkeydown = (ev) => {
+              if (ev.key === 'Enter' && addInp.value.trim()) {
+                ev.preventDefault();
+                const val = addInp.value.trim();
+                if (!it.options.includes(val)) it.options.push(val);
+                if (!it.selected.includes(val)) it.selected.push(val);
+                saveTemplateLocal();
+                renderSections();
+              }
+            };
+            pWrap.appendChild(addInp);
+          }
+          row.appendChild(pWrap);
+        } else if (it.type === 'toggle') {
+          const ctrl = document.createElement('div');
+          ctrl.className = 'slider-controls';
+          if (currentMode === 'edit') {
+            ctrl.innerHTML = `
+              <label class="switch"><input type="checkbox" ${it.val ? 'checked' : ''} onchange="state.sections[${sIdx}].items[${iIdx}].val=this.checked; renderAll();"><span class="slider"></span></label>
+              <strong>${it.val ? 'Yes' : 'No'}</strong>
+              <label style="margin-left:8px;"><input type="checkbox" ${it.hidden ? 'checked' : ''} onchange="state.sections[${sIdx}].items[${iIdx}].hidden=this.checked;"> Hide from report</label>
+              <select onchange="state.sections[${sIdx}].items[${iIdx}].sev=this.value; renderSummary();" style="padding:3px 6px; border-radius:4px; border:1px solid #d1d5db;">
+                ${['comment','safety','repair','evaluate','maintenance','monitor'].map(sv => `<option value="${sv}" ${it.sev===sv?'selected':''}>${sv.toUpperCase()}</option>`).join('')}
+              </select>`;
+          } else {
+            ctrl.innerHTML = `<span>${it.val ? 'Yes' : 'No'}</span> <span class="sev-badge sev-${it.sev}">${it.sev}</span>`;
+          }
+          row.appendChild(ctrl);
+        }
+        body.appendChild(row);
+      });
+    }
+
+    sec.concerns.forEach((c, cIdx) => {
+      const cCard = document.createElement('div');
+      cCard.className = 'concern-card';
+      if (currentMode === 'edit') {
+        cCard.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <div>
+              <strong style="font-size:13px;">Concern Severity: </strong>
+              <select onchange="state.sections[${sIdx}].concerns[${cIdx}].sev=this.value; renderAll();" style="padding:4px 8px; border-radius:4px;">
+                ${['safety','repair','evaluate','maintenance','monitor','comment'].map(sv => `<option value="${sv}" ${c.sev===sv?'selected':''}>${sv.toUpperCase()}</option>`).join('')}
+              </select>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <label class="btn-sm">+ Attach Photo<input type="file" accept="image/*" multiple onchange="addPhotos(event, ${sIdx}, ${cIdx})" hidden></label>
+              <button class="btn-sm btn-danger" onclick="state.sections[${sIdx}].concerns.splice(${cIdx},1); renderAll();">Remove</button>
+            </div>
+          </div>
+          <textarea placeholder="Amount → Location → Material → Condition → Operation..." oninput="state.sections[${sIdx}].concerns[${cIdx}].text=this.value; renderSummary();">${escapeHtml(c.text)}</textarea>`;
+      } else {
+        cCard.innerHTML = `<div><span class="sev-badge sev-${c.sev}">${c.sev}</span> <span style="font-size:13.5px; margin-left:6px;">${escapeHtml(c.text)}</span></div>`;
+      }
+      if (c.photos && c.photos.length > 0) {
+        cCard.innerHTML += `<div class="photo-grid">` + c.photos.map((src, pIdx) => `
+          <div class="photo-thumb"><img src="${src}"><button class="photo-del edit-only" onclick="state.sections[${sIdx}].concerns[${cIdx}].photos.splice(${pIdx},1); renderSections();">✕</button></div>`).join('') + `</div>`;
+      }
+      body.appendChild(cCard);
+    });
+
+    if (currentMode === 'edit') {
+      const addCBtn = document.createElement('button');
+      addCBtn.className = 'btn-sm';
+      addCBtn.style.marginTop = '12px';
+      addCBtn.textContent = '+ Add Inspector Concern';
+      addCBtn.onclick = () => {
+        sec.concerns.push({ sev: 'repair', text: '', photos: [] });
+        renderAll();
+      };
+      body.appendChild(addCBtn);
+    }
+
+    card.appendChild(body);
+    container.appendChild(card);
+  });
+}
+
+function exportTemplate() {
+  const slim = JSON.parse(JSON.stringify(state));
+  slim.sections.forEach(s => { s.generalPhotos = []; s.concerns = []; });
+  const blob = new Blob([JSON.stringify(slim, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'RBI-Report-Template.json';
+  a.click();
+}
+
+function importTemplate(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      state = JSON.parse(ev.target.result);
+      saveTemplateLocal();
+      renderAll();
+      alert('Template loaded successfully!');
+    } catch (err) { alert('Invalid template file.'); }
+  };
+  reader.readAsText(file);
+}
+
+function escapeHtml(str) {
+  return String(str || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+function renderAll() {
+  renderDisclaimers();
+  renderSummary();
+  renderSections();
+}
+
+renderAll();
+</script>
+</body>
+</html>
