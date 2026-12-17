@@ -905,6 +905,40 @@ function renderSummary() {
   sumBlock.style.display = html ? 'block' : 'none';
   sumContent.innerHTML = html;
 }
+  
+function duplicateSection(sIdx) {
+  const orig = state.sections[sIdx];
+  const label = prompt(`Enter a name for this copied section (e.g., Master Bathroom, 2nd Floor Kitchen):`, `${orig.title} (Copy)`);
+  if (!label || !label.trim()) return;
+
+  const copy = JSON.parse(JSON.stringify(orig));
+  copy.title = label.trim();
+  copy.isDuplicate = true;
+  copy.collapsed = false;
+  copy.generalPhotos = [];
+  copy.concerns = [];
+
+  if (Array.isArray(copy.fields)) {
+    copy.fields.forEach(f => { f.value = ''; });
+  }
+
+  if (Array.isArray(copy.items)) {
+    copy.items.forEach(item => {
+      item.selected = [];
+      if ('answer' in item) item.answer = '';
+      if ('hidden' in item) item.hidden = true;
+    });
+  }
+
+  state.sections.splice(sIdx + 1, 0, copy);
+  renderAll();
+}
+
+function deleteDuplicateSection(sIdx) {
+  if (!confirm(`Delete "${state.sections[sIdx].title}" from this report?`)) return;
+  state.sections.splice(sIdx, 1);
+  renderAll();
+}
 
 function renderSections() {
   const container = document.getElementById('sections-container');
@@ -917,12 +951,22 @@ function renderSections() {
 
     const header = document.createElement('div');
     header.className = 'section-header';
-    header.innerHTML = `<h2>${escapeHtml(sec.title)}</h2><span>${sec.collapsed ? '+ Expand' : '− Collapse'}</span>`;
+
+    const controlsHtml = currentMode === 'edit' ? `
+      <div style="display:flex; align-items:center; gap:8px;">
+        <button type="button" onclick="event.stopPropagation(); duplicateSection(${sIdx});" style="background:rgba(255,255,255,0.18); color:#fff; border:1px solid rgba(255,255,255,0.45); padding:3px 9px; border-radius:4px; font-size:12px; cursor:pointer;">+ Duplicate</button>
+        ${sec.isDuplicate ? `<button type="button" onclick="event.stopPropagation(); deleteDuplicateSection(${sIdx});" style="background:#dc2626; color:#fff; border:none; padding:3px 9px; border-radius:4px; font-size:12px; cursor:pointer;">Delete</button>` : ''}
+        <span>${sec.collapsed ? '+ Expand' : '− Collapse'}</span>
+      </div>
+    ` : `<span>${sec.collapsed ? '+ Expand' : '− Collapse'}</span>`;
+
+    header.innerHTML = `<h2>${escapeHtml(sec.title)}</h2>${controlsHtml}`;
     header.onclick = () => { sec.collapsed = !sec.collapsed; renderSections(); };
     card.appendChild(header);
 
     const body = document.createElement('div');
     body.className = 'section-body' + (sec.collapsed ? ' collapsed' : '');
+
 
     if (currentMode === 'edit' || sec.generalPhotos.length > 0) {
       let gpHtml = `<div style="margin-bottom:12px; padding-bottom:10px; border-bottom:1px dashed #d1d5db;">
