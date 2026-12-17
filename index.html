@@ -19,7 +19,11 @@
     --text: #111827;
     --muted: #6b7280;
   }
-  * { box-sizing: border-box; }
+   * { box-sizing: border-box; }
+  html, body {
+    max-width: 100%;
+    overflow-x: hidden;
+  }
   body {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     background: var(--bg);
@@ -238,6 +242,21 @@
     .section-body.collapsed { display: block !important; }
     .section-card, .concern-card, .box-block { break-inside: avoid; }
   }
+  img, input, select, textarea, table {
+    max-width: 100%;
+  }
+  @media (max-width: 768px) {
+    .meta-grid {
+      grid-template-columns: 1fr !important;
+    }
+    .section-header {
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .toolbar, .top-bar {
+      flex-wrap: wrap;
+    }
+  }
 </style>
 </head>
 <body>
@@ -376,7 +395,7 @@
 </div>
 <script>
 const INSPECTOR_PIN = "012357";
-const STORAGE_KEY = "rbi_report_template_v2";
+const STORAGE_KEY = "rbi_report_template_v3";
 
 const firebaseConfig = {
   apiKey: "AIzaSyDi3oGMLJTiSVYsaCe2TjCremUeyzxzlv",
