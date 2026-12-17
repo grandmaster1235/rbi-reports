@@ -402,6 +402,7 @@ const defaultData = {
   disclaimers: [
     { id: 'd1', checked: true, title: 'SOP Disclaimer', text: 'This home inspection is performed by a licensed inspector in accordance with New York State Home Inspection Standards of Practice and New York State Code of Ethics. For more information visit: https://dos.ny.gov/system/files/documents/2024/05/homeinspectionprofessional.pdf' },
     { id: 'd2', checked: true, title: 'Visual Report Disclaimer', text: 'This home inspection is performed by visual observation of the home and its components. The home inspector shall not move items, uncover surfaces, or operate valves for required visual inspection, as per New York State Standards of Practice. Any items, surfaces, or areas that are not readily accessible will not be inspected in this report.' },
+    { id: 'd2', checked: true, title: 'Utilities disclaimer', text: 'This home inspection does not include the activation or operation of any utilities, systems, or components that are shut down, disconnected, or not energized at the time of inspection, as per New York State Home Inspection Standards of Practice. The home inspector shall not turn on utility service, operate main shut-off valves, or reestablish electrical circuits. Any systems or components affected by shut-off utilities will not be inspected in this report.' },
     { id: 'd3', checked: true, title: 'Non-Warranty Disclaimer', text: 'This home inspection is a report of the safety, operation, and condition of the home and its components at the time and date of inspection. This inspection does not serve as any kind of warranty or future guarantee for the inspected home or the components within.' },
     { id: 'd4', checked: true, title: 'Mold / Asbestos Disclaimer', text: 'The home inspector will note any presence of mold-like or asbestos-like substances in the home, however the home inspector is not qualified to provide an assessment or treatment plan on these substances. Any mention of mold-like or asbestos-like substances, or concerns about them, should be further evaluated by a qualified contractor.' },
     { id: 'd5', checked: true, title: 'Codes Disclaimer', text: 'This home inspection does not evaluate or report on the code compliance of the home. There is no pass or fail component to this inspection. For information regarding code compliance contact your local town office or visit https://up.codes' },
@@ -418,12 +419,38 @@ const defaultData = {
         { id: 'g_start', label: 'Start Time', value: '' },
         { id: 'g_end', label: 'End Time', value: '' },
         { id: 'g_present', label: 'Present at Inspection', value: '' },
-        { id: 'g_occ', label: 'House Is', value: '' },
+        { id: 'g_occ', label: 'Occupancy Status', value: '' },
+        { id: 'g_furn', label: 'Furnishing Status', value: '' },
+        { id: 'g_util', label: 'Utilities Status', value: '' },
         { id: 'g_age', label: 'Approx Age', value: '' },
         { id: 'g_weather', label: 'Weather', value: '' },
         { id: 'g_temp', label: 'Temperature', value: '' },
         { id: 'g_ground', label: 'Ground Condition', value: '' },
-        { id: 'g_excl', label: 'Excluded from Inspection', value: '' }
+        { id: 'g_excl', label: 'Excluded from Inspection', value: '' },
+        {
+          id: 'g_water',
+          label: 'Water Supply',
+          value: '',
+          options: [
+            'Public (municipal/city water)',
+            'Private (Well) (drilled or dug well)',
+            'Private (Cistern / Spring)',
+            'Private (Shared Well)',
+            'Unknown'
+          ]
+        },
+        {
+          id: 'g_waste',
+          label: 'Waste Disposal',
+          value: '',
+          options: [
+            'Public (Sewer)',
+            'Private (Septic)',
+            'Private (Cesspool)',
+            'Private (Holding Tank / Mound)',
+            'Unknown'
+          ]
+        }
       ]
     },
     {
@@ -905,6 +932,14 @@ function renderSummary() {
   sumBlock.style.display = html ? 'block' : 'none';
   sumContent.innerHTML = html;
 }
+
+function renameSection(sIdx) {
+  const sec = state.sections[sIdx];
+  const newTitle = prompt('Enter a new name for this section:', sec.title);
+  if (!newTitle || !newTitle.trim()) return;
+  sec.title = newTitle.trim();
+  renderAll();
+}
   
 function duplicateSection(sIdx) {
   const orig = state.sections[sIdx];
@@ -954,6 +989,7 @@ function renderSections() {
 
     const controlsHtml = currentMode === 'edit' ? `
       <div style="display:flex; align-items:center; gap:8px;">
+        <button type="button" onclick="event.stopPropagation(); renameSection(${sIdx});" style="background:rgba(255,255,255,0.18); color:#fff; border:1px solid rgba(255,255,255,0.45); padding:3px 9px; border-radius:4px; font-size:12px; cursor:pointer;">Rename</button>
         <button type="button" onclick="event.stopPropagation(); duplicateSection(${sIdx});" style="background:rgba(255,255,255,0.18); color:#fff; border:1px solid rgba(255,255,255,0.45); padding:3px 9px; border-radius:4px; font-size:12px; cursor:pointer;">+ Duplicate</button>
         ${sec.isDuplicate ? `<button type="button" onclick="event.stopPropagation(); deleteDuplicateSection(${sIdx});" style="background:#dc2626; color:#fff; border:none; padding:3px 9px; border-radius:4px; font-size:12px; cursor:pointer;">Delete</button>` : ''}
         <span>${sec.collapsed ? '+ Expand' : '− Collapse'}</span>
@@ -989,7 +1025,13 @@ function renderSections() {
         if (currentMode === 'client' && !f.value.trim()) return;
         const row = document.createElement('div');
         row.className = 'field-row';
-        row.innerHTML = `<label>${escapeHtml(f.label)}</label><input type="text" value="${escapeHtml(f.value)}" oninput="state.sections[${sIdx}].fields[${fIdx}].value=this.value" placeholder="Enter ${escapeHtml(f.label.toLowerCase())}">`;
+        if (Array.isArray(f.options) && currentMode === 'edit') {
+          const optsHtml = `<option value="">-- Select ${escapeHtml(f.label)} --</option>` +
+            f.options.map(opt => `<option value="${escapeHtml(opt)}" ${f.value === opt ? 'selected' : ''}>${escapeHtml(opt)}</option>`).join('');
+          row.innerHTML = `<label>${escapeHtml(f.label)}</label><select onchange="state.sections[${sIdx}].fields[${fIdx}].value=this.value" style="width:100%; padding:7px 9px; border:1px solid #d1d5db; border-radius:6px; font-size:13px; background:#fff;">${optsHtml}</select>`;
+        } else {
+          row.innerHTML = `<label>${escapeHtml(f.label)}</label><input type="text" value="${escapeHtml(f.value)}" oninput="state.sections[${sIdx}].fields[${fIdx}].value=this.value" placeholder="Enter ${escapeHtml(f.label.toLowerCase())}">`;
+        }
         grid.appendChild(row);
       });
       body.appendChild(grid);
