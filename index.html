@@ -395,7 +395,7 @@
 </div>
 <script>
 const INSPECTOR_PIN = "012357";
-const STORAGE_KEY = "rbi_report_template_v5";
+const STORAGE_KEY = "rbi_report_template_v6";
 
 const firebaseConfig = {
   apiKey: "AIzaSyDi3oGMLJTiSVYsaCe2TjCremUeyzxzlv",
@@ -469,6 +469,14 @@ const defaultData = {
             'Private (Holding Tank / Mound)',
             'Unknown'
           ]
+        },
+        {
+          id: 'g_housenum',
+          label: 'House Numbers Visible from Street',
+          type: 'toggle',
+          val: true,
+          hidden: false,
+          sev: 'comment'
         }
       ]
     },
@@ -537,7 +545,7 @@ const defaultData = {
         { id: 'ga2_floor', label: 'Garage Floor', type: 'pills', options: ['Concrete', 'Gravel / Dirt', 'Acceptable', 'Minor hairline cracks', 'Cracked / settled floor'], selected: [] },
         { id: 'ga2_walls', label: 'Garage Walls', type: 'pills', options: ['Drywall', 'Exposed framing', 'Masonry / Block', 'Fire separation intact', 'Damaged / unsealed drywall'], selected: [] },
         { id: 'ga3', label: 'Overhead Doors & Springs', type: 'pills', options: ['Metal', 'Wood', 'Torsion spring', 'Extension springs with safety cables', 'Missing safety cables'], selected: [] },
-        { id: 'ga_autoclose', label: 'Interior Door Auto-Close Equipped', type: 'toggle', val: false, hidden: false, sev: 'safety' },
+        { id: 'ga_autoclose', label: 'Door to Interior Auto-Closes', type: 'toggle', val: false, hidden: false, sev: 'safety' },
         { id: 'ga_mandoor', label: 'Garage Man Door', type: 'pills', options: ['None', 'Wood', 'Metal / Steel', 'Fiberglass', 'Acceptable', 'Damaged / does not latch'], selected: [] },
         { id: 'ga_win', label: 'Garage Windows', type: 'pills', options: ['None', 'Vinyl', 'Wood', 'Aluminum', 'Acceptable', 'Broken / damaged glass', 'Inoperable'], selected: [] },
         { id: 'ga4', label: 'Electric Opener & Auto-Reverse', type: 'toggle', val: true, hidden: false, sev: 'comment' },
@@ -1003,7 +1011,9 @@ function addDisclaimer() {
 }
 
 function isSectionPopulated(sec) {
-  if (sec.isGeneral) return sec.fields.some(f => f.value.trim() !== '') || sec.generalPhotos.length > 0 || sec.concerns.length > 0;
+  if (sec.isGeneral) {
+    return sec.fields.some(f => f.type === 'toggle' ? !f.hidden : (f.value || '').trim() !== '') || sec.generalPhotos.length > 0 || sec.concerns.length > 0;
+  }
   const hasItems = sec.items.some(it =>
     (it.type === 'pills' && it.selected.length > 0) ||
     (it.type === 'toggle' && !it.hidden) ||
@@ -1011,6 +1021,7 @@ function isSectionPopulated(sec) {
   );
   return hasItems || sec.generalPhotos.length > 0 || sec.concerns.length > 0;
 }
+
 
 function renderSummary() {
   const sumBlock = document.getElementById('summary-block');
