@@ -395,7 +395,7 @@
 </div>
 <script>
 const INSPECTOR_PIN = "012357";
-const STORAGE_KEY = "rbi_report_template_v3";
+const STORAGE_KEY = "rbi_report_template_v4";
 
 const firebaseConfig = {
   apiKey: "AIzaSyDi3oGMLJTiSVYsaCe2TjCremUeyzxzlv",
@@ -472,13 +472,16 @@ const defaultData = {
         }
       ]
     },
-    {
+      {
       id: 's_roof', title: 'Roof & Ventilation', collapsed: true, generalPhotos: [], concerns: [],
       items: [
         { id: 'r1', label: 'Roof Inspection Method', type: 'pills', options: ['Walked roof', 'From ladder at eaves', 'From ground with binoculars', 'Drone'], selected: [] },
         { id: 'r2', label: 'Roof Type', type: 'pills', options: ['Gable', 'Hip', 'Gambrel', 'Mansard', 'Flat', 'Shed'], selected: [] },
         { id: 'r3', label: 'Roof Covering', type: 'pills', options: ['Asphalt shingle', 'Architectural shingle', 'Metal', 'Slate', 'Rubber / EPDM', 'Wood shake'], selected: [] },
         { id: 'r4', label: 'Roof Approximate Age', type: 'pills', options: ['New / Recent', 'Midlife', 'Older / Nearing end of life'], selected: [] },
+        { id: 'r_gable', label: 'Gable Overhang', type: 'pills', options: ['Flush', '0 - 12 inches', '12 to 24 inches', 'Over 24 inches'], selected: [] },
+        { id: 'r_eave', label: 'Eave Overhang', type: 'pills', options: ['Flush', '0 - 12 inches', '12 to 24 inches', 'Over 24 inches'], selected: [] },
+        { id: 'r_flash', label: 'Roof Flashing', type: 'pills', options: ['Aluminum', 'Galvanized steel', 'Copper', 'Rubber boot', 'Present - Properly installed', 'Lifting / Loose', 'Rusted / Deteriorated', 'Caulk reliant / Exposed fasteners', 'Not fully visible'], selected: [] },
         { id: 'r5', label: 'Roof Penetrations', type: 'pills', options: ['Plumbing vent pipes', 'Chimney', 'Exhaust vents', 'Skylights'], selected: [] },
         { id: 'r6', label: 'Gutter Material', type: 'pills', options: ['Aluminum', 'Vinyl', 'Galvanized steel', 'Copper', 'None'], selected: [] },
         { id: 'r7', label: 'Gutter Extensions Present', type: 'toggle', val: false, hidden: false, sev: 'comment' },
@@ -494,9 +497,12 @@ const defaultData = {
         { id: 'e1', label: 'Wall Structure', type: 'pills', options: ['Wood frame', 'Masonry', 'Covered / Not visible'], selected: [] },
         { id: 'e2', label: 'Wall Covering Material', type: 'pills', options: ['Vinyl siding', 'Wood siding', 'Wood shingles', 'Brick', 'Stucco', 'Fiber cement', 'Aluminum siding'], selected: [] },
         { id: 'e3', label: 'Condition of Wall', type: 'pills', options: ['Acceptable', 'Deteriorated areas', 'Peeling paint', 'Damaged / missing sections'], selected: [] },
-        { id: 'e4', label: 'Trim Material & Condition', type: 'pills', options: ['Wood - Acceptable', 'Wood - Needs repair', 'Aluminum wrapped - Acceptable', 'Vinyl / PVC - Acceptable'], selected: [] },
+        { id: 'e4', label: 'Trim Material', type: 'pills', options: ['Wood', 'Aluminum wrapped', 'Vinyl / PVC', 'Fiber cement', 'Metal'], selected: [] },
+        { id: 'e4b', label: 'Trim Condition', type: 'pills', options: ['Acceptable', 'Peeling paint', 'Deteriorated / rot noted', 'Loose / missing sections'], selected: [] },
         { id: 'e5', label: 'Exterior Doors & Windows', type: 'pills', options: ['Acceptable', 'Missing screens/storms', 'Deteriorated sills/trim', 'Inoperable windows noted'], selected: [] },
-        { id: 'e6', label: 'Main Entry Porch & Steps', type: 'pills', options: ['Concrete', 'Wood', 'Composite', 'Stone / Brick', 'Railing present', 'Missing railing'], selected: [] },
+        { id: 'e6', label: 'Main Entry Porch & Steps', type: 'pills', options: ['Concrete', 'Wood', 'Composite', 'Stone / Brick', 'Acceptable', 'Deteriorated / uneven'], selected: [] },
+        { id: 'e6_rail', label: 'Porch Railing', type: 'pills', options: ['Wood', 'Metal', 'Vinyl / Composite', 'Acceptable', 'Loose / damaged', 'Missing railing', 'Not applicable'], selected: [] },
+        { id: 'e6_steps', label: 'Number of Porch Steps', type: 'text', value: '' },
         { id: 'e7', label: 'Electrical Service Type', type: 'pills', options: ['Overhead', 'Underground'], selected: [] },
         { id: 'e8', label: 'Drip Loop Present', type: 'toggle', val: true, hidden: false, sev: 'comment' },
         { id: 'e9', label: 'Service Size & Voltage', type: 'pills', options: ['100 Amp', '150 Amp', '200 Amp', '60 Amp', '120/240 Volts'], selected: [] },
@@ -509,8 +515,17 @@ const defaultData = {
         { id: 'gr1', label: 'Exterior Foundation Walls', type: 'pills', options: ['Poured concrete', 'Concrete block', 'Stone', 'Brick', 'Stucco / Parge coated'], selected: [] },
         { id: 'gr2', label: 'Foundation Condition', type: 'pills', options: ['Acceptable', 'Minor hairline cracks', 'Deteriorated surface / spalling', 'Covered by vegetation/siding'], selected: [] },
         { id: 'gr3', label: 'Grading Within 6ft of House', type: 'pills', options: ['Slopes away', 'About level', 'Slopes toward house'], selected: [] },
-        { id: 'gr4', label: 'Driveway & Walkway', type: 'pills', options: ['Asphalt - Acceptable', 'Concrete - Acceptable', 'Gravel - Acceptable', 'Pavers - Acceptable', 'Cracked / Uneven'], selected: [] },
-        { id: 'gr5', label: 'Patio / Deck', type: 'pills', options: ['None', 'Concrete patio', 'Paver patio', 'Wood deck', 'Composite deck', 'Guardrail/handrail acceptable'], selected: [] },
+        { id: 'gr3b', label: 'Grading Beyond 6ft of House', type: 'pills', options: ['Slopes away', 'About level', 'Slopes toward house'], selected: [] },
+        { id: 'gr4_drive', label: 'Driveway', type: 'pills', options: ['Asphalt', 'Concrete', 'Gravel', 'Pavers', 'None', 'Acceptable', 'Cracked / Uneven', 'Settled'], selected: [] },
+        { id: 'gr4_walk', label: 'Walkway', type: 'pills', options: ['Concrete', 'Pavers', 'Brick / Stone', 'Asphalt', 'None', 'Acceptable', 'Cracked / Uneven', 'Trip hazard noted'], selected: [] },
+        { id: 'gr5_patio', label: 'Patio', type: 'pills', options: ['None', 'Concrete', 'Pavers', 'Brick / Stone', 'Acceptable', 'Cracked / Uneven'], selected: [] },
+        { id: 'gr5_patio_loc', label: 'Patio Location', type: 'text', value: '' },
+        { id: 'gr5_deck', label: 'Deck', type: 'pills', options: ['None', 'Wood', 'Composite', 'Acceptable', 'Deteriorated / loose boards', 'Improper ledger / support'], selected: [] },
+        { id: 'gr5_deck_loc', label: 'Deck Location', type: 'text', value: '' },
+        { id: 'gr5_deck_rail', label: 'Deck Guardrails & Railings', type: 'pills', options: ['Wood', 'Composite / Vinyl', 'Metal', 'Acceptable', 'Loose / unstable', 'Improper baluster spacing', 'Missing railing', 'Not applicable'], selected: [] },
+        { id: 'gr5_deck_steps', label: 'Number of Deck Steps', type: 'text', value: '' },
+        { id: 'gr_ww', label: 'Window Wells Present', type: 'toggle', val: false, hidden: false, sev: 'comment' },
+        { id: 'gr_ww_cond', label: 'Window Well Condition', type: 'pills', options: ['Acceptable', 'Debris / leaves present', 'Standing water / poor drainage', 'Damaged / rusted', 'Missing cover', 'Not applicable'], selected: [] },
         { id: 'gr6', label: 'Trees / Shrubs Contacting House', type: 'toggle', val: false, hidden: false, sev: 'maintenance' },
         { id: 'gr7', label: 'Well Head Visible & Capped', type: 'toggle', val: false, hidden: true, sev: 'comment' }
       ]
@@ -519,8 +534,12 @@ const defaultData = {
       id: 's_gar', title: 'Garage (Attached / Detached)', collapsed: true, generalPhotos: [], concerns: [],
       items: [
         { id: 'ga1', label: 'Garage Type & Bays', type: 'pills', options: ['Attached', 'Detached', '1-Car', '2-Car', '3-Car'], selected: [] },
-        { id: 'ga2', label: 'Floor & Walls', type: 'pills', options: ['Concrete floor - Acceptable', 'Cracked / settled floor', 'Exposed framing', 'Drywall / Fire separation intact'], selected: [] },
+        { id: 'ga2_floor', label: 'Garage Floor', type: 'pills', options: ['Concrete', 'Gravel / Dirt', 'Acceptable', 'Minor hairline cracks', 'Cracked / settled floor'], selected: [] },
+        { id: 'ga2_walls', label: 'Garage Walls', type: 'pills', options: ['Drywall', 'Exposed framing', 'Masonry / Block', 'Fire separation intact', 'Damaged / unsealed drywall'], selected: [] },
         { id: 'ga3', label: 'Overhead Doors & Springs', type: 'pills', options: ['Metal', 'Wood', 'Torsion spring', 'Extension springs with safety cables', 'Missing safety cables'], selected: [] },
+        { id: 'ga_autoclose', label: 'Interior Door Auto-Close Equipped', type: 'toggle', val: false, hidden: false, sev: 'safety' },
+        { id: 'ga_mandoor', label: 'Garage Man Door', type: 'pills', options: ['None', 'Wood', 'Metal / Steel', 'Fiberglass', 'Acceptable', 'Damaged / does not latch'], selected: [] },
+        { id: 'ga_win', label: 'Garage Windows', type: 'pills', options: ['None', 'Vinyl', 'Wood', 'Aluminum', 'Acceptable', 'Broken / damaged glass', 'Inoperable'], selected: [] },
         { id: 'ga4', label: 'Electric Opener & Auto-Reverse', type: 'toggle', val: true, hidden: false, sev: 'comment' },
         { id: 'ga5', label: 'Photo-Electric Safety Sensors', type: 'toggle', val: true, hidden: false, sev: 'safety' },
         { id: 'ga6', label: 'Garage Sub-Panel Present', type: 'toggle', val: false, hidden: true, sev: 'comment' }
@@ -529,7 +548,9 @@ const defaultData = {
     {
       id: 's_attic', title: 'Attic', collapsed: true, generalPhotos: [], concerns: [],
       items: [
-        { id: 'at1', label: 'Attic Access & Method', type: 'pills', options: ['Scuttle hole', 'Pull-down stairs', 'Walk-up stairs', 'Entered attic', 'Inspected from hatch', 'No access'], selected: [] },
+        { id: 'at_loc', label: 'Attic Location', type: 'text', value: '' },
+        { id: 'at1_acc', label: 'Attic Access', type: 'pills', options: ['Scuttle hole', 'Pull-down stairs', 'Walk-up stairs', 'Gable access', 'No access'], selected: [] },
+        { id: 'at1_meth', label: 'Inspection Method', type: 'pills', options: ['Entered attic', 'Inspected from hatch', 'Not inspected - no access / unsafe'], selected: [] },
         { id: 'at2', label: 'Roof Framing & Decking', type: 'pills', options: ['Rafters', 'Trusses', 'Plywood / OSB sheathing', 'Plank boards', 'Acceptable'], selected: [] },
         { id: 'at3', label: 'Moisture Penetration / Stains', type: 'toggle', val: false, hidden: false, sev: 'evaluate' },
         { id: 'at4', label: 'Insulation Material & Location', type: 'pills', options: ['Fiberglass batts', 'Blown-in cellulose', 'Blown-in fiberglass', 'Spray foam', 'Between ceiling joists', 'None noted'], selected: [] },
@@ -539,10 +560,22 @@ const defaultData = {
     {
       id: 's_int', title: 'General Interior', collapsed: true, generalPhotos: [], concerns: [],
       items: [
-        { id: 'in1', label: 'Walls & Ceilings', type: 'pills', options: ['Drywall', 'Plaster', 'Wood paneling', 'Acceptable', 'Stains noted', 'Cracks / damage noted'], selected: [] },
-        { id: 'in2', label: 'Floor Coverings & Structure', type: 'pills', options: ['Hardwood', 'Carpet', 'Laminate / Vinyl', 'Tile', 'Acceptable', 'Noticeable slope / bounce'], selected: [] },
-        { id: 'in3', label: 'Primary Windows & Interior Doors', type: 'pills', options: ['Vinyl', 'Wood', 'Double-pane insulated', 'Single-pane', 'Operated representative number - Acceptable'], selected: [] },
+        { id: 'in_walls', label: 'Walls', type: 'pills', options: ['Drywall', 'Plaster', 'Wood paneling', 'Acceptable', 'Stains noted', 'Cracks / damage noted'], selected: [] },
+        { id: 'in_ceil', label: 'Ceilings', type: 'pills', options: ['Drywall', 'Plaster', 'Wood / Tongue & groove', 'Drop / Acoustic tile', 'Acceptable', 'Stains noted', 'Cracks / damage noted'], selected: [] },
+        { id: 'in_ceil_type', label: 'Ceiling Type', type: 'pills', options: ['Flat', 'Sloped / Cathedral', 'Suspended', 'Beamed', 'Exposed', 'Coffered / Tray'], selected: [] },
+        { id: 'in2_cov', label: 'Floor Coverings', type: 'pills', options: ['Hardwood', 'Carpet', 'Laminate / Vinyl', 'Tile', 'Acceptable', 'Worn / damaged areas'], selected: [] },
+        { id: 'in2_grade', label: 'Floor Grade / Levelness', type: 'pills', options: ['Appears level', 'Minor sloping noted', 'Noticeable slope / settlement'], selected: [] },
+        { id: 'in2_squeak', label: 'Floor Squeaks / Bounce', type: 'pills', options: ['None noted', 'Minor squeaks', 'Noticeable bounce / deflection'], selected: [] },
+        { id: 'in_doors', label: 'Interior Doors', type: 'pills', options: ['Hollow core', 'Solid core', 'Wood', 'Metal', 'Bifold', 'Sliding / Pocket', 'French', 'Operates properly', 'Rubbing / binding', 'Latch / hardware issue'], selected: [] },
+        { id: 'in_win_mat', label: 'Window Material', type: 'pills', options: ['Vinyl', 'Wood', 'Aluminum', 'Fiberglass', 'Composite'], selected: [] },
+        { id: 'in_win_type', label: 'Window Type', type: 'pills', options: ['Double-hung', 'Single-hung', 'Casement', 'Slider', 'Awning', 'Picture / Fixed', 'Double-pane insulated', 'Single-pane'], selected: [] },
+        { id: 'in_win_cond', label: 'Window Condition', type: 'pills', options: ['Operated representative number - Acceptable', 'Inoperable / painted shut', 'Failed thermal seal / hazy', 'Cracked / broken glass', 'Missing insulation / weatherstripping', 'Deteriorated glazing / putty'], selected: [] },
+        { id: 'in_sky', label: 'Skylights', type: 'pills', options: ['None', 'Fixed', 'Venting / Operable', 'Tubular'], selected: [] },
+        { id: 'in_sky_cond', label: 'Skylight Condition', type: 'pills', options: ['Acceptable', 'Moisture stains around frame', 'Failed seal / hazy', 'Cracked / damaged', 'Not applicable'], selected: [] },
+        { id: 'in_stair_loc', label: 'Stairway Location', type: 'pills', options: ['Main / 1st to 2nd floor', 'Basement', 'Attic', 'Split-level', 'None'], selected: [] },
+        { id: 'in_stair_cond', label: 'Stairway Condition', type: 'pills', options: ['Acceptable', 'Loose / squeaky treads', 'Uneven risers / treads', 'Open risers', 'Damaged steps'], selected: [] },
         { id: 'in4', label: 'Stairs Handrails Present', type: 'toggle', val: true, hidden: false, sev: 'safety' },
+        { id: 'in_outlets', label: 'Receptacles / Outlets', type: 'pills', options: ['3-prong grounded', '2-prong ungrounded', 'Tested representative number - Wired properly', 'Open ground noted', 'Reversed polarity noted', 'Loose outlets noted'], selected: [] },
         { id: 'in5', label: 'Smoke & CO Detectors Present', type: 'toggle', val: true, hidden: false, sev: 'safety' }
       ]
     },
@@ -1049,7 +1082,7 @@ function renderSections() {
             f.options.map(opt => `<option value="${escapeHtml(opt)}" ${f.value === opt ? 'selected' : ''}>${escapeHtml(opt)}</option>`).join('');
           row.innerHTML = `<label>${escapeHtml(f.label)}</label><select onchange="state.sections[${sIdx}].fields[${fIdx}].value=this.value" style="width:100%; padding:7px 9px; border:1px solid #d1d5db; border-radius:6px; font-size:13px; background:#fff;">${optsHtml}</select>`;
         } else {
-          row.innerHTML = `<label>${escapeHtml(f.label)}</label><input type="text" value="${escapeHtml(f.value)}" oninput="state.sections[${sIdx}].fields[${fIdx}].value=this.value" placeholder="Enter ${escapeHtml(f.label.toLowerCase())}">`;
+                 row.innerHTML = `<label>${escapeHtml(f.label)}</label><input type="text" value="${escapeHtml(f.value)}" oninput="state.sections[${sIdx}].fields[${fIdx}].value=this.value" placeholder="Enter ${escapeHtml(f.label.toLowerCase())}">`;
         }
         grid.appendChild(row);
       });
@@ -1059,12 +1092,19 @@ function renderSections() {
         if (currentMode === 'client') {
           if (it.type === 'pills' && it.selected.length === 0) return;
           if (it.type === 'toggle' && it.hidden) return;
+          if (it.type === 'text' && !(it.value || '').trim()) return;
         }
         const row = document.createElement('div');
         row.className = 'item-row';
         row.innerHTML = `<span class="item-label">${escapeHtml(it.label)}</span>`;
 
-        if (it.type === 'pills') {
+        if (it.type === 'text') {
+          if (currentMode === 'edit') {
+            row.innerHTML += `<input type="text" value="${escapeHtml(it.value || '')}" oninput="state.sections[${sIdx}].items[${iIdx}].value=this.value" placeholder="Enter ${escapeHtml(it.label.toLowerCase())}" style="width:100%; max-width:340px; padding:6px 9px; border:1px solid #d1d5db; border-radius:6px; font-size:13px;">`;
+          } else {
+            row.innerHTML += `<span style="font-size:13.5px; color:#111827;">${escapeHtml(it.value || '')}</span>`;
+          }
+        } else if (it.type === 'pills') {
           const pWrap = document.createElement('div');
           pWrap.className = 'pill-wrap';
           it.options.forEach((opt, oIdx) => {
@@ -1126,7 +1166,8 @@ function renderSections() {
                 ${['comment','safety','repair','evaluate','maintenance','monitor'].map(sv => `<option value="${sv}" ${it.sev===sv?'selected':''}>${sv.toUpperCase()}</option>`).join('')}
               </select>`;
           } else {
-            ctrl.innerHTML = `<span>${it.val ? 'Yes' : 'No'}</span> <span class="sev-badge sev-${it.sev}">${it.sev}</span>`;
+            const badgeHtml = it.sev === 'comment' ? '' : ` <span class="sev-badge sev-${it.sev}">${it.sev}</span>`;
+            ctrl.innerHTML = `<span>${it.val ? 'Yes' : 'No'}</span>${badgeHtml}`;
           }
           row.appendChild(ctrl);
         }
@@ -1148,12 +1189,13 @@ function renderSections() {
             </div>
             <div style="display:flex; gap:6px;">
               <button type="button" class="btn-sm" onclick="this.nextElementSibling.click()">+ Attach Photo</button><input type="file" accept="image/*" multiple onchange="addPhotos(event, ${sIdx}, ${cIdx})" style="display:none;">
-              <button class="btn-sm btn-danger" onclick="state.sections[${sIdx}].concerns.splice(${cIdx},1); renderAll();">Remove</button>
+              <button type="button" class="btn-sm btn-danger" onclick="state.sections[${sIdx}].concerns.splice(${cIdx},1); renderAll();">Remove</button>
             </div>
           </div>
           <textarea placeholder="Amount → Location → Material → Condition → Operation..." oninput="state.sections[${sIdx}].concerns[${cIdx}].text=this.value; renderSummary();">${escapeHtml(c.text)}</textarea>`;
       } else {
-        cCard.innerHTML = `<div><span class="sev-badge sev-${c.sev}">${c.sev}</span> <span style="font-size:13.5px; margin-left:6px;">${escapeHtml(c.text)}</span></div>`;
+        const badgeHtml = c.sev === 'comment' ? '' : `<span class="sev-badge sev-${c.sev}">${c.sev}</span> `;
+        cCard.innerHTML = `<div>${badgeHtml}<span style="font-size:13.5px;">${escapeHtml(c.text)}</span></div>`;
       }
       if (c.photos && c.photos.length > 0) {
         cCard.innerHTML += `<div class="photo-grid">` + c.photos.map((src, pIdx) => `
