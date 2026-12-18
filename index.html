@@ -1187,20 +1187,36 @@ function renderSections() {
           if (currentMode === 'edit') {
             const addInp = document.createElement('input');
             addInp.type = 'text';
-            addInp.placeholder = '+ Type & Enter new option';
-            addInp.style.cssText = 'padding:4px 8px; font-size:12px; border:1px dashed #9ca3af; border-radius:999px; width:175px;';
+            addInp.setAttribute('enterkeyhint', 'done');
+            addInp.placeholder = '+ Type new option';
+            addInp.style.cssText = 'padding:4px 8px; font-size:13px; border:1px dashed #9ca3af; border-radius:999px; width:150px;';
+
+            const commitNewOption = () => {
+              const val = addInp.value.trim();
+              if (!val) return;
+              if (!it.options.includes(val)) it.options.push(val);
+              if (!it.selected.includes(val)) it.selected.push(val);
+              saveTemplateLocal();
+              renderSections();
+            };
+
             addInp.onkeydown = (ev) => {
-              if (ev.key === 'Enter' && addInp.value.trim()) {
+              if (ev.key === 'Enter' || ev.keyCode === 13) {
                 ev.preventDefault();
-                const val = addInp.value.trim();
-                if (!it.options.includes(val)) it.options.push(val);
-                if (!it.selected.includes(val)) it.selected.push(val);
-                saveTemplateLocal();
-                renderSections();
+                commitNewOption();
               }
             };
+
+            const addBtn = document.createElement('button');
+            addBtn.type = 'button';
+            addBtn.textContent = '+ Add';
+            addBtn.style.cssText = 'padding:4px 10px; font-size:12px; font-weight:600; background:#2563eb; color:#fff; border:none; border-radius:999px; cursor:pointer;';
+            addBtn.onclick = commitNewOption;
+
             pWrap.appendChild(addInp);
+            pWrap.appendChild(addBtn);
           }
+
           row.appendChild(pWrap);
         } else if (it.type === 'toggle') {
           const ctrl = document.createElement('div');
