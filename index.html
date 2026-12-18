@@ -1254,6 +1254,8 @@ function renderSections() {
       const cCard = document.createElement('div');
       cCard.className = 'concern-card';
       if (currentMode === 'edit') {
+        const isSaved = !!c.saved;
+        cCard.style.borderLeftColor = isSaved ? '#059669' : '#6b7280';
         cCard.innerHTML = `
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
             <div>
@@ -1262,12 +1264,13 @@ function renderSections() {
                 ${['safety','repair','evaluate','maintenance','monitor','comment'].map(sv => `<option value="${sv}" ${c.sev===sv?'selected':''}>${sv.toUpperCase()}</option>`).join('')}
               </select>
             </div>
-            <div style="display:flex; gap:6px;">
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="btn-sm" style="background:#059669; color:#fff; border-color:#059669; font-weight:600;" onclick="state.sections[${sIdx}].concerns[${cIdx}].saved=true; renderAll();">${isSaved ? '✓ Added' : '+ Add'}</button>
               <button type="button" class="btn-sm" onclick="this.nextElementSibling.click()">+ Attach Photo</button><input type="file" accept="image/*" multiple onchange="addPhotos(event, ${sIdx}, ${cIdx})" style="display:none;">
               <button type="button" class="btn-sm btn-danger" onclick="state.sections[${sIdx}].concerns.splice(${cIdx},1); renderAll();">Remove</button>
             </div>
           </div>
-          <textarea placeholder="Amount → Location → Material → Condition → Operation..." oninput="state.sections[${sIdx}].concerns[${cIdx}].text=this.value; renderSummary();">${escapeHtml(c.text)}</textarea>`;
+          <textarea placeholder="Amount → Location → Material → Condition → Operation..." oninput="state.sections[${sIdx}].concerns[${cIdx}].text=this.value; state.sections[${sIdx}].concerns[${cIdx}].saved=false; renderSummary();">${escapeHtml(c.text)}</textarea>`;
       } else {
         const badgeHtml = c.sev === 'comment' ? '' : `<span class="sev-badge sev-${c.sev}">${c.sev}</span> `;
         cCard.innerHTML = `<div>${badgeHtml}<span style="font-size:13.5px;">${escapeHtml(c.text)}</span></div>`;
