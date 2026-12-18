@@ -395,7 +395,7 @@
 </div>
 <script>
 const INSPECTOR_PIN = "012357";
-const STORAGE_KEY = "rbi_report_template_v4";
+const STORAGE_KEY = "rbi_report_template_v5";
 
 const firebaseConfig = {
   apiKey: "AIzaSyDi3oGMLJTiSVYsaCe2TjCremUeyzxzlv",
@@ -582,52 +582,78 @@ const defaultData = {
     {
       id: 's_fire', title: 'Fireplace / Solid Fuel Heating', collapsed: true, generalPhotos: [], concerns: [],
       items: [
-        { id: 'fp1', label: 'Fireplace / Stove Type', type: 'pills', options: ['Masonry fireplace', 'Factory-built fireplace', 'Gas insert', 'Wood stove', 'Pellet stove'], selected: [] },
-        { id: 'fp2', label: 'Damper Operable', type: 'toggle', val: true, hidden: false, sev: 'repair' },
-        { id: 'fp3', label: 'Hearth Extension & Clearances', type: 'pills', options: ['Acceptable', 'Inadequate hearth depth', 'Flammables too close', 'Recommend Level 2 chimney inspection'], selected: [] }
+        { id: 'fp_loc', label: 'Fireplace / Stove Location', type: 'text', value: '' },
+        { id: 'fp1', label: 'Fireplace / Stove Type', type: 'pills', options: ['Masonry fireplace', 'Factory-built fireplace', 'Gas insert', 'Electric fireplace', 'Wood stove', 'Pellet stove', 'None'], selected: [] },
+        { id: 'fp_fuel', label: 'Fuel Type', type: 'pills', options: ['Wood', 'Natural gas', 'Propane', 'Pellets', 'Electric'], selected: [] },
+        { id: 'fp_firebox', label: 'Firebox & Flue / Chimney Condition', type: 'pills', options: ['Acceptable', 'Cracked refractory / mortar', 'Creosote buildup noted', 'Not fully visible', 'Recommend Level 2 chimney inspection'], selected: [] },
+        { id: 'fp2', label: 'Damper Present & Operable', type: 'toggle', val: true, hidden: false, sev: 'repair' },
+        { id: 'fp_doors', label: 'Glass Doors / Fire Screen', type: 'pills', options: ['Glass doors intact', 'Mesh screen intact', 'Missing / damaged', 'Not applicable'], selected: [] },
+        { id: 'fp3', label: 'Hearth Extension & Clearances', type: 'pills', options: ['Acceptable', 'Inadequate hearth depth', 'Combustibles too close'], selected: [] }
       ]
     },
     {
       id: 's_kit', title: 'Kitchen', collapsed: true, generalPhotos: [], concerns: [],
       items: [
-        { id: 'k1', label: 'Cabinets & Countertops', type: 'pills', options: ['Wood cabinets', 'Laminate counters', 'Granite / Quartz counters', 'Secure & acceptable'], selected: [] },
-        { id: 'k2', label: 'Sink & Plumbing Flow / Drainage', type: 'pills', options: ['Stainless steel', 'Porcelain / Composite', 'Functional flow & drainage acceptable', 'Active leak noted'], selected: [] },
-        { id: 'k3', label: 'Appliances Tested', type: 'pills', options: ['Range / Oven', 'Cooktop', 'Dishwasher', 'Disposal', 'Refrigerator', 'Range hood'], selected: [] },
-        { id: 'k4', label: 'GFCI Protection Present & Tested', type: 'toggle', val: true, hidden: false, sev: 'safety' }
+        { id: 'k_cab', label: 'Cabinets Material & Condition', type: 'pills', options: ['Wood', 'Laminate / MDF', 'Metal', 'Secure & operates properly', 'Loose / damaged doors or drawers'], selected: [] },
+        { id: 'k_cnt', label: 'Countertops Material & Condition', type: 'pills', options: ['Laminate', 'Granite / Quartz', 'Solid surface / Corian', 'Butcher block', 'Tile', 'Secure & acceptable', 'Damaged / unsealed'], selected: [] },
+        { id: 'k_floor', label: 'Kitchen Floor', type: 'pills', options: ['Hardwood', 'Laminate / Vinyl plank', 'Tile', 'Sheet vinyl', 'Acceptable', 'Worn / damaged'], selected: [] },
+        { id: 'k_sink', label: 'Kitchen Sink & Plumbing', type: 'pills', options: ['Stainless steel', 'Porcelain / Cast iron', 'Composite', 'Functional flow & drainage acceptable', 'Active leak noted', 'S-trap / improper drain noted'], selected: [] },
+        { id: 'k_shutoff', label: 'Water Shutoffs', type: 'toggle', val: true, hidden: false, sev: 'comment' },
+        { id: 'k_fridge', label: 'Refrigerator', type: 'pills', options: ['Present - Cooling', 'Not present', 'Not tested / unplugged'], selected: [] },
+        { id: 'k_range', label: 'Range / Stovetop & Oven', type: 'pills', options: ['Electric', 'Natural gas', 'Propane', 'Burners & oven operated properly', 'Anti-tip bracket not verified / missing', 'Not present'], selected: [] },
+        { id: 'k_dw', label: 'Dishwasher', type: 'pills', options: ['Operated - Acceptable', 'High loop / air gap noted', 'Missing high loop', 'Not present', 'Not operated'], selected: [] },
+        { id: 'k_disp', label: 'Garbage Disposal', type: 'pills', options: ['Operated - Acceptable', 'Inoperable / jammed', 'Not present'], selected: [] },
+        { id: 'k_vent', label: 'Range Ventilation', type: 'pills', options: ['Exhaust hood - Vents exterior', 'Recirculating hood', 'Over-the-range microwave', 'Ceiling exhaust fan', 'None noted'], selected: [] },
+        { id: 'k_win', label: 'Kitchen Windows', type: 'pills', options: ['Vinyl', 'Wood', 'Operated properly', 'Inoperable / obstructed', 'None'], selected: [] },
+        { id: 'k4', label: 'GFCI Protected Outlets', type: 'toggle', val: true, hidden: false, sev: 'safety' }
       ]
     },
     {
       id: 's_bath', title: 'Bathrooms', collapsed: true, generalPhotos: [], concerns: [],
       items: [
-        { id: 'b1', label: 'Fixtures & Surround', type: 'pills', options: ['Tub / Shower combo', 'Stall shower', 'Fiberglass / Acrylic surround', 'Tile surround', 'Caulking acceptable', 'Needs re-caulking'], selected: [] },
-        { id: 'b2', label: 'Toilet, Sink & Drainage', type: 'pills', options: ['Toilet secure & flushes properly', 'Loose toilet', 'Functional flow & drainage acceptable', 'Active leak noted'], selected: [] },
-        { id: 'b3', label: 'Exhaust Fan Vents to Exterior', type: 'toggle', val: true, hidden: false, sev: 'maintenance' },
-        { id: 'b4', label: 'GFCI Outlet Protection Present', type: 'toggle', val: true, hidden: false, sev: 'safety' }
+        { id: 'b_loc', label: 'Bathroom Location', type: 'text', value: '' },
+        { id: 'b_type', label: 'Shower / Tub Type', type: 'pills', options: ['Tub / Shower combo', 'Stall shower', 'Soaking / Jetted tub', 'Half bath (no tub/shower)'], selected: [] },
+        { id: 'b_surr', label: 'Surround Material & Condition', type: 'pills', options: ['Fiberglass / Acrylic', 'Ceramic / Porcelain tile', 'Solid surface', 'Acceptable', 'Deteriorated / missing caulk', 'Moisture damage / mold-like growth noted'], selected: [] },
+        { id: 'b_sink', label: 'Sink & Vanity', type: 'pills', options: ['Vanity cabinet', 'Pedestal sink', 'Double sink', 'Single sink', 'Functional flow & drainage acceptable', 'Active leak noted'], selected: [] },
+        { id: 'b_toilet', label: 'Toilet', type: 'pills', options: ['Flushed & operates properly', 'Secure to floor', 'Loose at base', 'Running / fill valve issue'], selected: [] },
+        { id: 'b_floor', label: 'Floor Material & Condition', type: 'pills', options: ['Tile', 'Vinyl / Laminate plank', 'Sheet vinyl / Stick-on tile', 'Hardwood', 'Acceptable', 'Soft / moisture-damaged floor'], selected: [] },
+        { id: 'b_vent', label: 'Ventilation', type: 'pills', options: ['Exhaust fan - Vents exterior', 'Exhaust fan - Destination unknown', 'Window', 'No fan or window'], selected: [] },
+        { id: 'b_shutoff', label: 'Water Shutoffs', type: 'toggle', val: true, hidden: false, sev: 'comment' },
+        { id: 'b4', label: 'GFCI Protected Outlets', type: 'toggle', val: true, hidden: false, sev: 'safety' }
       ]
     },
     {
       id: 's_laun', title: 'Laundry', collapsed: true, generalPhotos: [], concerns: [],
       items: [
-        { id: 'l1', label: 'Location & Hookups', type: 'pills', options: ['Basement', 'First floor', 'Second floor', '240V outlet', 'Gas hookup', 'Water shutoffs noted'], selected: [] },
-        { id: 'l2', label: 'Dryer Vent Path & Material', type: 'pills', options: ['Vents to exterior', 'Rigid metal duct', 'Flexible ribbed metal', 'Plastic / vinyl foil (unsafe)', 'Needs cleaning'], selected: [] },
-        { id: 'l3', label: 'Washer Overflow Pan Present', type: 'toggle', val: false, hidden: true, sev: 'comment' }
+        { id: 'l_loc', label: 'Laundry Location', type: 'pills', options: ['Basement', 'First floor', 'Second floor', 'Garage', 'Closet / Hallway'], selected: [] },
+        { id: 'l_wash', label: 'Washing Machine & Hookups', type: 'pills', options: ['Present', 'Not present', 'Hot/cold shutoffs noted', 'Standpipe / laundry tub drain noted', 'Not operated (full / disconnected)'], selected: [] },
+        { id: 'l_pan', label: 'Washer Overflow Pan Present', type: 'toggle', val: false, hidden: true, sev: 'comment' },
+        { id: 'l_dryer', label: 'Dryer & Power Source', type: 'pills', options: ['Present', 'Not present', '240V electric', 'Natural gas', 'Propane', 'Gas shutoff valve noted'], selected: [] },
+        { id: 'l2', label: 'Dryer Vent Path & Material', type: 'pills', options: ['Vents to exterior', 'Rigid metal duct', 'Semi-rigid metal duct', 'Plastic / vinyl foil (unsafe)', 'Needs cleaning / lint buildup', 'Missing exterior damper louver'], selected: [] }
       ]
     },
     {
       id: 's_base', title: 'Basement & Crawlspace', collapsed: true, generalPhotos: [], concerns: [],
       items: [
         { id: 'bs1', label: 'Space Type & Access', type: 'pills', options: ['Full basement', 'Partial basement', 'Crawlspace', 'Interior stairs', 'Exterior hatch / bulkhead', 'Vapor barrier present'], selected: [] },
-        { id: 'bs2', label: 'Foundation & Framing Structure', type: 'pills', options: ['Poured concrete', 'Concrete block', 'Stone', 'Wood joists', 'Steel columns', 'Wood posts', 'Acceptable'], selected: [] },
+        { id: 'bs_walls', label: 'Foundation Walls Material & Condition', type: 'pills', options: ['Concrete block', 'Poured concrete', 'Stone', 'Brick', 'Acceptable', 'Covered by finished walls / storage', 'Cracks / spalling noted'], selected: [] },
+        { id: 'bs_floor', label: 'Basement Floor', type: 'pills', options: ['Concrete', 'Dirt / Gravel', 'Acceptable', 'Minor hairline cracks', 'Settled / heave cracks'], selected: [] },
+        { id: 'bs_frame', label: 'Floor Framing, Beams & Columns', type: 'pills', options: ['Wood joists', 'Engineered I-joists', 'Steel I-beam', 'Wood beam', 'Steel columns', 'Wood posts', 'Acceptable'], selected: [] },
+        { id: 'bs_insul', label: 'Insulation & Ventilation', type: 'pills', options: ['Fiberglass batts at rim joist / ceiling', 'Spray foam', 'None noted', 'Windows', 'Crawlspace vents', 'Dehumidifier present'], selected: [] },
         { id: 'bs3', label: 'Moisture / Water Stains Observed', type: 'toggle', val: false, hidden: false, sev: 'evaluate' },
-        { id: 'bs4', label: 'Sump Pump & Floor Drain', type: 'pills', options: ['Sump pump tested - Operational', 'No sump pump', 'Floor drain present', 'Dehumidifier present'], selected: [] }
+        { id: 'bs4', label: 'Sump Pump & Floor Drain', type: 'pills', options: ['Submersible sump pump', 'Pedestal sump pump', 'Tested - Operational', 'GFCI protected', 'Not GFCI protected', 'Discharges exterior', 'Discharges into septic (improper)', 'Floor drain present', 'No sump pump'], selected: [] }
       ]
     },
     {
       id: 's_heat', title: 'Heating System', collapsed: true, generalPhotos: [], concerns: [],
       items: [
-        { id: 'h1', label: 'Equipment Type & Fuel', type: 'pills', options: ['Forced air furnace', 'Hot water boiler', 'Steam boiler', 'Heat pump', 'Natural gas', 'Propane', 'Fuel oil', 'Electric'], selected: [] },
-        { id: 'h2', label: 'Distribution & Flue Pipes', type: 'pills', options: ['Ductwork', 'Baseboard radiators', 'Cast iron radiators', 'Radiant floor', 'Metal flue pipe acceptable', 'PVC high-efficiency vent'], selected: [] },
-        { id: 'h3', label: 'Operated via Normal Controls', type: 'toggle', val: true, hidden: false, sev: 'repair' },
+        { id: 'h_loc', label: 'Heating System Location', type: 'text', value: '' },
+        { id: 'h_type', label: 'System Type & Fuel', type: 'pills', options: ['Forced air furnace', 'Hot water boiler', 'Steam boiler', 'Heat pump', 'Natural gas', 'Propane', 'Fuel oil', 'Electric'], selected: [] },
+        { id: 'h_age', label: 'Approximate Age', type: 'pills', options: ['New / Recent', 'Midlife', 'Older / Nearing end of life'], selected: [] },
+        { id: 'h_dist', label: 'Distribution & Combustion Air', type: 'pills', options: ['Ductwork', 'Baseboard radiators', 'Cast iron radiators', 'Radiant floor', 'Interior combustion air', 'Exterior direct vent'], selected: [] },
+        { id: 'h_flue', label: 'Exhaust Flue / Venting', type: 'pills', options: ['Metal flue pitched up to chimney', 'PVC high-efficiency vent', 'Acceptable', 'Improper pitch / rusted / unsealed'], selected: [] },
+        { id: 'h_gas', label: 'Gas Piping & Drip Leg', type: 'pills', options: ['Shutoff valve & drip leg present', 'Missing drip leg / sediment trap', 'Not applicable'], selected: [] },
+        { id: 'h3', label: 'Operated Properly', type: 'toggle', val: true, hidden: false, sev: 'repair' },
         { id: 'h4', label: 'Emergency Shutoff Switch Present', type: 'toggle', val: true, hidden: false, sev: 'safety' }
       ]
     },
@@ -636,28 +662,45 @@ const defaultData = {
       items: [
         { id: 'ac1', label: 'System Type & Power', type: 'pills', options: ['Central split system', 'Ductless mini-split', 'Heat pump', '240V disconnect present', 'None'], selected: [] },
         { id: 'ac2', label: 'Condenser & Refrigerant Line', type: 'pills', options: ['Level pad', 'Fins clean & acceptable', 'Insulation intact', 'Damaged / missing line insulation'], selected: [] },
-        { id: 'ac3', label: 'Operated & Produced Cool Air', type: 'toggle', val: true, hidden: false, sev: 'repair' }
+        { id: 'ac3', label: 'Operated Properly', type: 'toggle', val: true, hidden: false, sev: 'repair' }
       ]
     },
     {
-      id: 's_plumb', title: 'Plumbing & Water Heater', collapsed: true, generalPhotos: [], concerns: [],
+      id: 's_wh', title: 'Domestic Water Heater', collapsed: true, generalPhotos: [], concerns: [],
+      items: [
+        { id: 'wh_loc', label: 'Water Heater Location', type: 'text', value: '' },
+        { id: 'wh_type', label: 'Water Heater Type & Fuel', type: 'pills', options: ['Tank', 'Tankless', 'Indirect', 'Natural gas', 'Electric', 'Propane', 'Fuel oil'], selected: [] },
+        { id: 'wh_cap', label: 'Capacity & Approximate Age', type: 'pills', options: ['30 Gal', '40 Gal', '50 Gal', '75 Gal', 'Tankless', 'New / Recent', 'Midlife', 'Older / Nearing end of life'], selected: [] },
+        { id: 'wh_flue', label: 'Exhaust Flue / Venting', type: 'pills', options: ['Metal flue pitched properly', 'Power-vented PVC', 'Acceptable', 'Improper pitch / draft issue', 'Not applicable (electric)'], selected: [] },
+        { id: 'wh_shutoff', label: 'Cold Water Shutoff & Gas Shutoff', type: 'pills', options: ['Cold water shutoff present', 'Gas shutoff & drip leg present', 'Missing shutoff / drip leg'], selected: [] },
+        { id: 'wh_tpr', label: 'TPR Valve & Discharge Pipe', type: 'toggle', val: true, hidden: false, sev: 'safety' },
+        { id: 'wh_hot', label: 'Hot Water at Fixtures', type: 'toggle', val: true, hidden: false, sev: 'repair' }
+      ]
+    },
+    {
+      id: 's_plumb', title: 'Plumbing System', collapsed: true, generalPhotos: [], concerns: [],
       items: [
         { id: 'p1', label: 'Water Service & Main Entry Pipe', type: 'pills', options: ['Public water', 'Private well', 'Copper', 'PEX', 'Galvanized', 'Lead', 'Plastic / HDPE'], selected: [] },
-        { id: 'p2', label: 'Interior Supply & Waste Piping', type: 'pills', options: ['Copper', 'PEX', 'CPVC', 'PVC', 'ABS', 'Cast iron', 'Galvanized'], selected: [] },
-        { id: 'p3', label: 'Main Shutoff & Cleanout Located', type: 'pills', options: ['Basement front wall', 'Utility room', 'Crawlspace', 'Main cleanout visible'], selected: [] },
-        { id: 'p4', label: 'Water Heater Type, Fuel & Capacity', type: 'pills', options: ['Tank', 'Tankless', 'Natural gas', 'Electric', 'Propane', 'Indirect', '40 Gal', '50 Gal', '75 Gal'], selected: [] },
-        { id: 'p5', label: 'TPR Valve & Discharge Pipe Intact', type: 'toggle', val: true, hidden: false, sev: 'safety' }
+        { id: 'p_shutoff', label: 'Main Water Meter & Shutoff Location', type: 'text', value: '' },
+        { id: 'p2', label: 'Water Supply Piping', type: 'pills', options: ['Copper', 'PEX', 'CPVC', 'Galvanized', 'Acceptable', 'Corrosion / leaks noted'], selected: [] },
+        { id: 'p_flow', label: 'Functional Flow & Drainage', type: 'pills', options: ['Acceptable with multiple fixtures running', 'Noticeable pressure drop', 'Slow drain noted'], selected: [] },
+        { id: 'p_waste', label: 'Drain, Waste & Vent Piping', type: 'pills', options: ['PVC', 'ABS', 'Cast iron', 'Copper', 'Galvanized', 'Roof vent pipe observed'], selected: [] },
+        { id: 'p_cleanout', label: 'Main Waste Line Cleanout & House Trap', type: 'pills', options: ['Main cleanout visible', 'Cleanout not visible / covered', 'House trap noted', 'House trap not noted'], selected: [] }
       ]
     },
     {
       id: 's_elec', title: 'Electrical System', collapsed: true, generalPhotos: [], concerns: [],
       items: [
-        { id: 'el1', label: 'Main Panel Location & Rating', type: 'pills', options: ['Basement', 'Garage', 'Utility room', '100 Amp', '150 Amp', '200 Amp', '60 Amp', 'Circuit breakers', 'Fuses'], selected: [] },
+        { id: 'el_loc', label: 'Main Panel & Main Shutoff Location', type: 'text', value: '' },
+        { id: 'el1', label: 'Panel Rating & Protection Type', type: 'pills', options: ['100 Amp', '150 Amp', '200 Amp', '60 Amp', 'Circuit breakers', 'Fuses', 'Open breaker slots available', 'Panel full'], selected: [] },
         { id: 'el2', label: 'Service & Branch Wiring', type: 'pills', options: ['Copper service conductors', 'Aluminum service conductors', 'Romex / NM cable', 'BX / Armored cable', 'Knob & tube noted', 'Aluminum branch wiring noted'], selected: [] },
-        { id: 'el3', label: 'Grounding & Panel Cover Secure', type: 'toggle', val: true, hidden: false, sev: 'safety' },
-        { id: 'el4', label: 'Double-Tapped Breakers / Open Slots', type: 'toggle', val: false, hidden: false, sev: 'repair' }
+        { id: 'el_ground', label: 'Grounding & Water Meter Jumper', type: 'pills', options: ['Grounded to water pipe / meter', 'Grounded to ground rod', 'Connection secure', 'Water meter jumper wire present', 'Missing water meter jumper', 'Not fully visible'], selected: [] },
+        { id: 'el3', label: 'Panel Cover Secure & No Missing Knockouts', type: 'toggle', val: true, hidden: false, sev: 'safety' },
+        { id: 'el4', label: 'Double-Tapped Breakers / Improper Wire Sizing', type: 'toggle', val: false, hidden: false, sev: 'repair' },
+        { id: 'el_gen', label: 'Generator / Sub-Panel', type: 'pills', options: ['None', 'Sub-panel present', 'Generator transfer switch / interlock present', 'Improper generator hookup noted'], selected: [] }
       ]
     },
+
     {
       id: 's_anc', title: 'Ancillary Services (Well, Septic, Radon)', collapsed: true, generalPhotos: [], concerns: [],
       items: [
