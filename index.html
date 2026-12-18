@@ -554,7 +554,7 @@ const defaultData = {
         { id: 'at2', label: 'Roof Framing & Decking', type: 'pills', options: ['Rafters', 'Trusses', 'Plywood / OSB sheathing', 'Plank boards', 'Acceptable'], selected: [] },
         { id: 'at3', label: 'Moisture Penetration / Stains', type: 'toggle', val: false, hidden: false, sev: 'evaluate' },
         { id: 'at4', label: 'Insulation Material & Location', type: 'pills', options: ['Fiberglass batts', 'Blown-in cellulose', 'Blown-in fiberglass', 'Spray foam', 'Between ceiling joists', 'None noted'], selected: [] },
-        { id: 'at5', label: 'Bath / Kitchen Vents Exhaust Exterior', type: 'toggle', val: true, hidden: false, sev: 'repair' }
+        { id: 'at5', label: 'Bath / Kitchen Vents Exhaust to Exterior', type: 'toggle', val: true, hidden: false, sev: 'repair' }
       ]
     },
     {
@@ -961,7 +961,11 @@ function addDisclaimer() {
 
 function isSectionPopulated(sec) {
   if (sec.isGeneral) return sec.fields.some(f => f.value.trim() !== '') || sec.generalPhotos.length > 0 || sec.concerns.length > 0;
-  const hasItems = sec.items.some(it => (it.type === 'pills' && it.selected.length > 0) || (it.type === 'toggle' && !it.hidden));
+  const hasItems = sec.items.some(it =>
+    (it.type === 'pills' && it.selected.length > 0) ||
+    (it.type === 'toggle' && !it.hidden) ||
+    (it.type === 'text' && (it.value || '').trim() !== '')
+  );
   return hasItems || sec.generalPhotos.length > 0 || sec.concerns.length > 0;
 }
 
@@ -971,12 +975,13 @@ function renderSummary() {
   let html = '';
   state.sections.forEach(sec => {
     const flaggedToggles = (sec.items || []).filter(it => it.type === 'toggle' && !it.hidden && it.sev !== 'comment');
-    if (sec.concerns.length === 0 && flaggedToggles.length === 0) return;
+    const flaggedConcerns = (sec.concerns || []).filter(c => c.sev !== 'comment');
+    if (flaggedConcerns.length === 0 && flaggedToggles.length === 0) return;
     html += `<div style="margin-bottom:12px;"><strong style="color:#1e3a5f;">${escapeHtml(sec.title)}</strong>`;
     flaggedToggles.forEach(t => {
       html += `<div style="margin:4px 0 4px 12px; font-size:13px;"><span class="sev-badge sev-${t.sev}">${t.sev}</span> <strong>${escapeHtml(t.label)}:</strong> ${t.val ? 'Yes' : 'No'}</div>`;
     });
-    sec.concerns.forEach(c => {
+    flaggedConcerns.forEach(c => {
       html += `<div style="margin:4px 0 4px 12px; font-size:13px;"><span class="sev-badge sev-${c.sev}">${c.sev}</span> ${escapeHtml(c.text)}</div>`;
     });
     html += `</div>`;
