@@ -1456,5 +1456,85 @@ function renderAll() {
 
 renderAll();
 </script>
+  <style>
+  .photo-thumb img, #cover-img { cursor: zoom-in; }
+  #photo-lightbox {
+    display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.9);
+    z-index: 99999; align-items: center; justify-content: center; flex-direction: column; padding: 16px;
+  }
+  #photo-lightbox.open { display: flex; }
+  #photo-lightbox img {
+    max-width: 95vw; max-height: 84vh; object-fit: contain; border-radius: 6px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+  }
+  #lb-controls {
+    display: flex; gap: 12px; align-items: center; margin-top: 12px; color: #fff; font-size: 14px;
+  }
+  .lb-btn {
+    background: rgba(255, 255, 255, 0.18); color: #fff; border: 1px solid rgba(255, 255, 255, 0.4);
+    padding: 6px 14px; border-radius: 6px; font-size: 14px; cursor: pointer;
+  }
+  @media print { #photo-lightbox { display: none !important; } }
+</style>
+
+<div id="photo-lightbox" onclick="if(event.target===this) closeLightbox()">
+  <img id="lb-img" src="" alt="Full size inspection photo">
+  <div id="lb-controls">
+    <button type="button" class="lb-btn" id="lb-prev" onclick="stepLightbox(-1)">‹ Prev</button>
+    <span id="lb-counter"></span>
+    <button type="button" class="lb-btn" id="lb-next" onclick="stepLightbox(1)">Next ›</button>
+    <button type="button" class="lb-btn" style="background:#dc2626; border-color:#dc2626;" onclick="closeLightbox()">✕ Close</button>
+  </div>
+</div>
+
+<script>
+  let lbGroup = [];
+  let lbIndex = 0;
+
+  function openLightbox(imgs, idx) {
+    lbGroup = imgs;
+    lbIndex = idx;
+    updateLightbox();
+    document.getElementById('photo-lightbox').classList.add('open');
+  }
+
+  function updateLightbox() {
+    document.getElementById('lb-img').src = lbGroup[lbIndex];
+    const multi = lbGroup.length > 1;
+    document.getElementById('lb-prev').style.display = multi ? 'inline-block' : 'none';
+    document.getElementById('lb-next').style.display = multi ? 'inline-block' : 'none';
+    document.getElementById('lb-counter').textContent = multi ? `${lbIndex + 1} of ${lbGroup.length}` : '';
+  }
+
+  function stepLightbox(dir) {
+    if (lbGroup.length < 2) return;
+    lbIndex = (lbIndex + dir + lbGroup.length) % lbGroup.length;
+    updateLightbox();
+  }
+
+  function closeLightbox() {
+    document.getElementById('photo-lightbox').classList.remove('open');
+    document.getElementById('lb-img').src = '';
+  }
+
+  document.addEventListener('click', function(e) {
+    if (e.target.matches('.photo-thumb img')) {
+      const grid = e.target.closest('.photo-grid');
+      const imgs = grid ? Array.from(grid.querySelectorAll('.photo-thumb img')).map(el => el.src) : [e.target.src];
+      const idx = Math.max(0, imgs.indexOf(e.target.src));
+      openLightbox(imgs, idx);
+    } else if (e.target.matches('#cover-img') && e.target.src) {
+      openLightbox([e.target.src], 0);
+    }
+  });
+
+  document.addEventListener('keydown', function(e) {
+    if (!document.getElementById('photo-lightbox').classList.contains('open')) return;
+    if (e.key === 'Escape') closeLightbox();
+    if (e.key === 'ArrowLeft') stepLightbox(-1);
+    if (e.key === 'ArrowRight') stepLightbox(1);
+  });
+</script>
+
 </body>
 </html>
